@@ -68,13 +68,16 @@ if (-not $script:Psql) {
 }
 Write-Host "Using $script:Psql"
 
-# 2. Superuser password, kept in memory for this process only
-$secure = Read-Host -AsSecureString "Password for PostgreSQL user '$SuperUser'"
-$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-try {
-  $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
-} finally {
-  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+# 2. Superuser password, kept in memory for this process only.
+#    Non-interactive use: set the standard libpq variable PGPASSWORD before running the script.
+if (-not $env:PGPASSWORD) {
+  $secure = Read-Host -AsSecureString "Password for PostgreSQL user '$SuperUser'"
+  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+  try {
+    $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+  } finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+  }
 }
 
 try {
