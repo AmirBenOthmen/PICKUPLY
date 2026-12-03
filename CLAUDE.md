@@ -38,6 +38,7 @@ pnpm --filter @pickuply/customer-mobile start # Expo dev server (see apps/custom
 pnpm --filter @pickuply/customer-mobile export:check   # full Android Metro bundle (no device)
 pnpm --filter @pickuply/admin-web dev         # dashboard on http://localhost:5173 (proxies the API)
 pnpm --filter @pickuply/admin-web e2e         # Playwright (API running with demo data)
+pnpm --filter @pickuply/api db:seed:reference # production-safe plans + cuisines
 pnpm --filter @pickuply/api db:migrate        # also: db:generate, db:validate, db:check, db:deploy, db:seed, db:reset, db:studio
 powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database.ps1   # one-time local DB + .env
 ```
@@ -68,8 +69,9 @@ powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database
   `npx expo install` from the app folder so versions match the SDK.
 - **Demo accounts** (seed): `admin@`, `owner@`, `manager@`, `staff@`, `customer@pickuply.dev`,
   password `Pickuply2026` — development only.
-- **No Docker.** Local development uses the native PostgreSQL 19 Windows service on port 5432
-  (role `pickuply`, database `pickuply_dev`). Do not add Docker files unless the user asks.
+- **No Docker for local development.** Local development uses the native PostgreSQL 19 Windows
+  service on port 5432 (role `pickuply`, database `pickuply_dev`). Docker exists only for
+  production images in `infrastructure/docker`, built and smoke-tested in CI (D-050).
 - **Line endings:** LF everywhere via `.gitattributes`, except `*.ps1/*.cmd/*.bat` (CRLF).
   PowerShell scripts must stay **ASCII-only** (Windows PowerShell 5.1 misreads UTF-8 without BOM).
 - **Env files:** each runnable app owns its `.env.example` (placeholders only). `.env` is never
