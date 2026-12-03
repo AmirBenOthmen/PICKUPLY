@@ -125,6 +125,7 @@ git log --oneline -5
 ```
 
 If there is uncommitted work you did not create, stop and ask before touching it.
+Then read `docs/PROGRESS.md` to know where to resume.
 
 ### Phase start
 
@@ -150,20 +151,25 @@ git log --oneline develop..HEAD
 
 Unfinished work is committed anyway: `chore(wip): <what is in progress>`.
 
-### Phase end — only after the user validates the phase
+### Phase end (autonomous mode — approved by the user)
+
+At the end of each phase, without waiting for validation:
+
+1. Run `pnpm check` and all tests (`pnpm test`); fix every failure.
+2. Update `docs/PROGRESS.md` and commit it.
+3. Merge and push (pushes of phase branches and `develop` are pre-approved):
 
 ```bash
 git switch develop
 git merge --no-ff feature/<phase-name> -m "merge: feature/<phase-name> into develop"
-git log --oneline --graph -15
-```
-
-### Push — only with the user's explicit approval, each time
-
-```bash
 git push -u origin feature/<phase-name>
 git push origin develop
 ```
+
+4. Check the GitHub Actions run for `develop`. If CI fails, fix it on the phase branch, merge and
+   push again **before** starting the next phase.
+
+Phases 1 to 7 are worked through in order, each on its own branch (table above).
 
 ### Release — only when the user explicitly asks
 
@@ -171,25 +177,36 @@ git push origin develop
 git switch main
 git merge --no-ff develop -m "release: vX.Y.Z"
 git tag -a vX.Y.Z -m "PICKUPLY vX.Y.Z"
-git push origin main --tags      # only with approval
+git push origin main --tags
 ```
+
+### Still forbidden without asking the user
+
+- Pushing or merging to `main`.
+- `git push --force`, `git reset --hard`, `git clean`, deleting branches or tags, `git rebase` on
+  pushed branches, rewriting pushed history.
+- Changing the Git configuration.
+- Installing global software, creating external accounts, paid services.
+- Committing secrets or `.env` files.
 
 ### Rules
 
 1. Inspect `git status` before modifying existing work; never overwrite files without inspecting them.
-2. Never commit directly on `main` or `develop`.
-3. Run checks and review the diff before every commit.
+2. Never commit directly on `main` or `develop` (only `--no-ff` merges land on `develop`).
+3. Run checks and review the diff before every commit. Small Conventional Commits; never leave work
+   uncommitted.
 4. Never commit secrets, `.env` files, `node_modules`, build outputs or local databases.
-5. Never change the Git user name/email configuration.
-6. Never push without explicit approval.
-7. Never run destructive commands without explicit approval: `git reset --hard`, `git clean -fd`,
-   `git push --force`, `git rebase` on pushed branches, `git branch -D`, deleting tags.
-8. Never rewrite pushed history.
-9. If a commit fails (hook, error), fix the cause; never use `--no-verify`.
+5. If a commit fails (hook, error), fix the cause; never use `--no-verify`.
 
-### Report at the end of each step
+## Autonomy rules
 
-- Current branch.
-- Commits created (`git log --oneline develop..HEAD`).
-- Confirmation that the working tree is clean.
-- What is ready to push, waiting for approval.
+- **Never ask the user for passwords.** Anything that needs credentials or an external account
+  (Expo push, payment provider, app stores, email/SMS) is implemented behind configuration with
+  `.env.example` placeholders, disabled when unconfigured, and work continues.
+- **When blocked**, choose the most reasonable option, record it in
+  `docs/architecture/decisions.md`, and continue.
+- **`docs/PROGRESS.md`** (done / in progress / remaining / blocked) is updated and committed after
+  each phase so a new session can resume exactly where the last one stopped. Read it at session start.
+- **Session end:** everything committed and pushed; `PROGRESS.md` states the next action.
+- **Final deliverable:** a report covering what works, how to run each app, test results, and the
+  list of things that need the user's action.
