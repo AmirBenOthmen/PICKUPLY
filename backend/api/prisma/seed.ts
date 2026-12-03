@@ -9,6 +9,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { hashPassword } from '../src/modules/auth/password.js';
 import { createTrackingId } from '../src/domain/tracking-token.js';
+import { seedReferenceData } from './reference-data.js';
 
 const envFile = resolve(import.meta.dirname, '../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -410,17 +411,6 @@ const RESTAURANTS: RestaurantSeed[] = [
   },
 ];
 
-const CUISINES = [
-  ['tunisienne', 'Tunisienne', 'soup'],
-  ['street-food', 'Street food', 'sandwich'],
-  ['burgers', 'Burgers', 'beef'],
-  ['pizza', 'Pizza', 'pizza'],
-  ['healthy', 'Healthy', 'salad'],
-  ['cafe-patisserie', 'Café & pâtisserie', 'coffee'],
-  ['grillades', 'Grillades', 'flame'],
-  ['sushi', 'Sushi', 'fish'],
-] as const;
-
 async function main(): Promise<void> {
   if (await prisma.restaurant.findUnique({ where: { slug: 'dar-el-lablabi' } })) {
     console.warn(
@@ -430,55 +420,9 @@ async function main(): Promise<void> {
   }
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
-  const plans = [
-    {
-      code: 'FREE',
-      name: 'Free',
-      priceMonthly: 0,
-      maxBranches: 1,
-      maxEmployees: 5,
-      features: ['orders', 'qr-pickup', 'basic-stats'],
-      position: 0,
-    },
-    {
-      code: 'PREMIUM',
-      name: 'Premium',
-      priceMonthly: TND(79),
-      maxBranches: 5,
-      maxEmployees: 30,
-      features: ['orders', 'qr-pickup', 'analytics', 'promotions', 'multi-branch'],
-      position: 1,
-    },
-    {
-      code: 'ENTERPRISE',
-      name: 'Enterprise',
-      priceMonthly: TND(249),
-      maxBranches: null,
-      maxEmployees: null,
-      features: [
-        'orders',
-        'qr-pickup',
-        'analytics',
-        'promotions',
-        'multi-branch',
-        'priority-support',
-        'api-access',
-      ],
-      position: 2,
-    },
-  ];
-  for (const p of plans)
-    await prisma.subscriptionPlan.upsert({ where: { code: p.code }, create: p, update: p });
+  await seedReferenceData(prisma);
   const premium = await prisma.subscriptionPlan.findUniqueOrThrow({ where: { code: 'PREMIUM' } });
   const free = await prisma.subscriptionPlan.findUniqueOrThrow({ where: { code: 'FREE' } });
-
-  for (const [i, [slug, name, icon]] of CUISINES.entries()) {
-    await prisma.cuisine.upsert({
-      where: { slug },
-      create: { slug, name, icon, position: i },
-      update: { name, icon, position: i },
-    });
-  }
 
   const user = (email: string, firstName: string, lastName: string, extra: object = {}) =>
     prisma.user.upsert({
