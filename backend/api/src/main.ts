@@ -9,9 +9,8 @@ import type { Env } from './config/env.js';
 async function bootstrap(): Promise<void> {
   // JSON logs in production (one object per line, ready for any log collector).
   const json = process.env.NODE_ENV === 'production';
-  const app = await NestFactory.create(AppModule, {
-    logger: new ConsoleLogger({ json, colors: !json }),
-  });
+  Logger.overrideLogger(new ConsoleLogger({ json, colors: !json }));
+  const app = await NestFactory.create(AppModule);
   const env = app.get<Env>(ENV);
   const levels = ['fatal', 'error', 'warn', 'log', 'debug', 'verbose'] as const;
   app.useLogger(
