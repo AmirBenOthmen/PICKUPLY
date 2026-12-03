@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@pickuply/design-tokens/css';
+
+@custom-variant dark (&:is([data-theme='dark'] *));
+
+/*
+ * shadcn/ui semantic variables mapped onto PICKUPLY design tokens (generated tokens.css), so the
+ * dashboard follows the same palette, light/dark themes and reduced-motion rules as the apps.
+ */
+:root {
+  --background: var(--pk-color-background);
+  --foreground: var(--pk-color-text);
+  --card: var(--pk-color-surface);
+  --card-foreground: var(--pk-color-text);
+  --popover: var(--pk-color-surface);
+  --popover-foreground: var(--pk-color-text);
+  --primary: var(--pk-color-primary);
+  --primary-foreground: var(--pk-color-on-primary);
+  --secondary: var(--pk-color-surface-muted);
+  --secondary-foreground: var(--pk-color-text);
+  --muted: var(--pk-color-surface-muted);
+  --muted-foreground: var(--pk-color-text-secondary);
+  --accent: var(--pk-color-surface-muted);
+  --accent-foreground: var(--pk-color-text);
+  --destructive: var(--pk-color-danger);
+  --border: var(--pk-color-border);
+  --input: var(--pk-color-border);
+  --ring: var(--pk-color-focus);
+  --radius: 14px;
+  --chart-1: var(--pk-color-primary);
+  --chart-2: #3b7bea;
+  --chart-3: #3a9e78;
+  --chart-4: #e9a21b;
+  --chart-5: #7c8aa3;
+}
+
+@theme inline {
+  --font-sans: var(--pk-font-text);
+  --font-display: var(--pk-font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--pk-color-primary-text);
+  --color-primary-soft: var(--pk-color-primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--pk-color-success);
+  --color-success-soft: var(--pk-color-success-soft);
+  --color-warning: var(--pk-color-warning);
+  --color-warning-soft: var(--pk-color-warning-soft);
+  --color-danger-soft: var(--pk-color-danger-soft);
+  --color-mint: var(--pk-color-accent);
+  --color-inverse: var(--pk-color-surface-inverse);
+  --color-inverse-foreground: var(--pk-color-text-inverse);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--pk-font-text);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--pk-font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
