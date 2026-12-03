@@ -122,6 +122,8 @@ PENDING ──► CONFIRMED ──► PREPARING ──► READY ──► COMPLE
 - Each order has a random `trackingId`; the QR token is `trackingId.HMAC(trackingId)` signed with
   `TRACKING_TOKEN_SECRET`. It contains no personal data and cannot be guessed or forged.
 - The QR encodes `PUBLIC_TRACKING_BASE_URL/<token>`. Customers get it in `order.tracking`.
+- Opened in a browser, `/t/<token>` renders a mobile tracking page (FR/EN/AR, no personal data,
+  auto-refresh, “open in the app” deep link).
 - Staff scan it and call `POST /staff/branches/:bid/pickups`: the API checks the signature, the
   branch, and that the order is `READY`, then completes it atomically. A second scan returns
   `409 ALREADY_PICKED_UP`.

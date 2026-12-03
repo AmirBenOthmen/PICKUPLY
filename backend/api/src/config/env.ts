@@ -55,6 +55,15 @@ export const envSchema = z.object({
     .optional()
     .transform((v) => (v === '' ? undefined : v)),
   MAIL_FROM: z.string().default('PICKUPLY <no-reply@pickuply.local>'),
+  /** Optional — enables iOS Universal Links / Android App Links for tracking URLs. */
+  APPLE_TEAM_ID: z
+    .string()
+    .optional()
+    .transform((v) => (v === '' ? undefined : v)),
+  ANDROID_CERT_SHA256: z
+    .string()
+    .optional()
+    .transform((v) => (v === '' ? undefined : v)),
   REDIS_URL: z
     .string()
     .optional()

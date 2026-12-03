@@ -157,7 +157,7 @@ function PromoDialog({
                 setValue('type', v as 'PERCENT' | 'FIXED');
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t('promotions.type')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

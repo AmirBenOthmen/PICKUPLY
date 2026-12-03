@@ -20,6 +20,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PromotionsModule } from './modules/promotions/promotions.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { TrackingPageModule } from './modules/tracking-page/tracking-page.module.js';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module.js';
@@ -57,6 +58,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     PromotionsModule,
     SubscriptionsModule,
     UploadsModule,
+    TrackingPageModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

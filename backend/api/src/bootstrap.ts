@@ -51,7 +51,9 @@ export function configureApp(app: INestApplication): void {
     }),
   );
   app.useWebSocketAdapter(new PickuplyIoAdapter(app, env.CORS_ORIGINS));
-  app.setGlobalPrefix('v1', { exclude: ['health', 't/{*path}'] });
+  app.setGlobalPrefix('v1', {
+    exclude: ['health', 't/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
+  });
   app.enableShutdownHooks();
 
   if (env.NODE_ENV !== 'production') {
