@@ -4,7 +4,7 @@ import { defineConfig, env } from 'prisma/config';
 
 // Load backend/api/.env when present (local development).
 // In CI and production, variables come from the real environment instead.
-const envFile = resolve(__dirname, '.env');
+const envFile = resolve(import.meta.dirname, '.env');
 if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
