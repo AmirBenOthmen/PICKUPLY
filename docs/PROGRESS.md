@@ -43,13 +43,22 @@ Read this file at the start of every session. Update it at the end of every phas
     bundle verified with `expo export`; Maestro flows in `apps/customer-mobile/.maestro`
   - Decisions D-027 → D-033
 
+- **Phase 4 — Staff app** (`feature/staff-mobile`, merged into `develop`)
+  - `@pickuply/api-client` extracted and shared
+  - Expo staff app: sign-in, invitation password, branch picker, kitchen board (tablet Kanban /
+    phone tabs, live timers, delay alerts, chime + haptic + banner on new orders, optimistic
+    version-checked transitions, reject reasons), order detail, QR pickup scanner with manual
+    fallback, menu availability per branch, today stats, settings; keep-awake; dark by default
+  - Tests: 6 (workflow vs state machine, ticket rendering, single React); Android bundle verified;
+    Maestro flow
+  - Decisions D-034 → D-038
+
 ## In progress
 
-- Phase 4 — Staff app (`feature/staff-mobile`)
+- Phase 5 — Admin dashboard (`feature/admin-dashboard`)
 
 ## Remaining
 
-- Phase 5 — Admin dashboard (`feature/admin-dashboard`)
 - Phase 6 — Integration & QA (`feature/integration`)
 - Phase 7 — Production prep (`chore/production`)
 
@@ -64,4 +73,4 @@ Read this file at the start of every session. Update it at the end of every phas
 
 ## Next action
 
-Start Phase 4: create `feature/staff-mobile` from `develop`; reuse `packages/ui-native`.
+Start Phase 5: create `feature/admin-dashboard` from `develop` (Vite + React + Tailwind + shadcn/ui, reuse `@pickuply/api-client`).
