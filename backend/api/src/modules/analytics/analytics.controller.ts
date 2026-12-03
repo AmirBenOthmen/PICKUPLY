@@ -26,7 +26,7 @@ export class AnalyticsController {
   ) {}
 
   @Get('analytics')
-  @ApiZodQuery(analyticsQuerySchema as unknown as z.ZodObject)
+  @ApiZodQuery(analyticsQuerySchema)
   get(
     @CurrentUser() user: AuthUser,
     @Param('rid', uuid()) rid: string,
