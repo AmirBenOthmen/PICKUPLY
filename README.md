@@ -40,7 +40,12 @@ PICKUPLY/
 | Git        | 2.40+            | `git --version`         |
 | PostgreSQL | 15+ (native)     | Windows service running |
 
-Docker is not required for local development.
+### Docker policy
+
+Docker is used **for production deployment only** (`infrastructure/docker`, see
+[docs/deployment](docs/deployment/README.md)). Local development never uses Docker: the API runs
+on Node.js against the native PostgreSQL Windows service, and the apps run with Vite and Expo.
+No local script or setup step requires Docker.
 
 ## Local setup (PowerShell)
 

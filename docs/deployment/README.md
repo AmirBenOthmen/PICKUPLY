@@ -1,7 +1,12 @@
 # Deploying PICKUPLY
 
 Target for launch: **one Linux server** (2 vCPU / 4 GB RAM is enough to start) running the
-Docker Compose stack in `infrastructure/docker`. Local development never uses Docker.
+Docker Compose stack in `infrastructure/docker`.
+
+> **Docker policy — production deployment only.** Docker is used exclusively to build and run
+> the production images on the server (and to smoke-test them in CI). Local development on
+> Windows never uses Docker: native PostgreSQL service + Node.js (see the root README). Do not
+> add Docker to local development scripts or setup steps.
 
 ```
             HTTPS (Caddy, automatic certificates)
