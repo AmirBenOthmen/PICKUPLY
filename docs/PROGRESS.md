@@ -64,9 +64,19 @@ Read this file at the start of every session. Update it at the end of every phas
     (fixed: chart animation, sidebar height, 24-hour time)
   - Decisions D-039 → D-046
 
+- **Phase 6 — Integration & QA** (`feature/integration`, merged into `develop`)
+  - Public web tracking page `/t/<token>` (server-rendered, FR/EN/AR RTL, no personal data,
+    auto-refresh, deep link to the app, app-link files behind config)
+  - axe-core accessibility audits (dashboard pages, login, tracking page); fixed unlabeled selects
+    and keyboard access to scrollable tables
+  - CI job running Playwright against the real API with migrations and demo data
+  - Performance: dashboard initial bundle 253 → 212 KB gzipped
+  - Tests now: 29 API unit + 25 API e2e + 25 Playwright + 112 other unit tests
+  - Decisions D-047 → D-049
+
 ## In progress
 
-- Phase 6 — Integration & QA (`feature/integration`)
+- Phase 7 — Production preparation (`chore/production`)
 
 ## Remaining
 
@@ -83,4 +93,4 @@ Read this file at the start of every session. Update it at the end of every phas
 
 ## Next action
 
-Start Phase 6: create `feature/integration` from `develop` — public web tracking page, cross-app realtime checks, accessibility and performance review.
+Start Phase 7: create `chore/production` from `develop` — production config, reference-data seed, Docker production image, deployment docs, security review, mobile build profiles.
