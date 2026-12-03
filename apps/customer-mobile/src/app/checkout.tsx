@@ -123,7 +123,7 @@ export default function Checkout() {
         <Totals quote={quote} currency={restaurant.currency} />
         {create.isError ? (
           <Text tone="danger" accessibilityLiveRegion="assertive">
-            {errorMessage(t, create.error)}
+            {errorMessage(create.error)}
           </Text>
         ) : null}
       </ScrollView>

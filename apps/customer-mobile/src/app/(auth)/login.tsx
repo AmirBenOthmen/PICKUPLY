@@ -35,7 +35,7 @@ export default function Login() {
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)');
     } catch (e) {
-      setError(errorMessage(t, e));
+      setError(errorMessage(e));
     }
   });
 

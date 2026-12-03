@@ -202,7 +202,7 @@ export default function OrderScreen() {
             {t('order.rateThanks')}
           </Text>
         ) : null}
-        {cancel.isError ? <Text tone="danger">{errorMessage(t, cancel.error)}</Text> : null}
+        {cancel.isError ? <Text tone="danger">{errorMessage(cancel.error)}</Text> : null}
         {o.status === 'PENDING' ? (
           <Button
             label={t('order.cancel')}

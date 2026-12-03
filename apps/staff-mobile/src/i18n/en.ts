@@ -19,11 +19,6 @@ const en = {
     newPassword: 'New password',
     save: 'Save password',
     saved: 'Password saved. You can sign in now.',
-    errors: {
-      INVALID_CREDENTIALS: 'Email or password is incorrect.',
-      INVALID_RESET_TOKEN: 'This code is invalid or expired.',
-      ACCOUNT_SUSPENDED: 'This account is suspended.',
-    },
   },
   branches: {
     title: 'Choose your branch',

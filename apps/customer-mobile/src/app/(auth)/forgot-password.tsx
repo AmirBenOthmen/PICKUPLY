@@ -32,7 +32,7 @@ export default function ForgotPassword() {
       setMessage(t('auth.codeSent'));
       setStep('reset');
     } catch (e) {
-      setMessage(errorMessage(t, e));
+      setMessage(errorMessage(e));
     }
   });
   const apply = reset.handleSubmit(async (v) => {
@@ -44,7 +44,7 @@ export default function ForgotPassword() {
       setStep('done');
       setMessage(t('auth.resetDone'));
     } catch (e) {
-      setMessage(errorMessage(t, e));
+      setMessage(errorMessage(e));
     }
   });
 

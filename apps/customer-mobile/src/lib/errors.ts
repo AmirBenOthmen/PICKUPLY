@@ -1,18 +1,8 @@
-import type { TFunction } from 'i18next';
-import { ApiError } from './api';
+import { errorMessage as translate } from '@pickuply/api-client';
+import i18n from 'i18next';
 
-/** Maps API error codes to translated messages, with a generic fallback. */
-export function errorMessage(t: TFunction, error: unknown): string {
-  if (error instanceof ApiError) {
-    const auth = t(`auth.errors.${error.code}` as 'auth.errors.INVALID_CREDENTIALS', {
-      defaultValue: '',
-    });
-    if (auth) return auth;
-    const pricing = t(`pricingErrors.${error.code}` as 'pricingErrors.PROMO_INVALID', {
-      defaultValue: '',
-    });
-    if (pricing) return pricing;
-    if (error.code === 'NETWORK_ERROR') return t('common.offline');
-  }
-  return t('common.errorBody');
-}
+/**
+ * Translated message for any error thrown by an API call. The code → message mapping is shared
+ * by the three apps (@pickuply/api-client); the server's English `message` is never shown.
+ */
+export const errorMessage = (error: unknown): string => translate(error, i18n.language);

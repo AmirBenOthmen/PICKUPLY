@@ -21,11 +21,6 @@ const ar: Translation = {
     newPassword: 'كلمة المرور الجديدة',
     save: 'حفظ',
     saved: 'تم حفظ كلمة المرور. يمكنك تسجيل الدخول الآن.',
-    errors: {
-      INVALID_CREDENTIALS: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      INVALID_RESET_TOKEN: 'هذا الرمز غير صالح أو منتهي الصلاحية.',
-      ACCOUNT_SUSPENDED: 'هذا الحساب موقوف.',
-    },
   },
   branches: { title: 'اختر الفرع', empty: 'لم يتم تعيينك في أي فرع بعد. تواصل مع المسؤول.' },
   tabs: {

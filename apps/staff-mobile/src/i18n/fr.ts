@@ -21,11 +21,6 @@ const fr: Translation = {
     newPassword: 'Nouveau mot de passe',
     save: 'Enregistrer',
     saved: 'Mot de passe enregistré. Vous pouvez vous connecter.',
-    errors: {
-      INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
-      INVALID_RESET_TOKEN: 'Ce code est invalide ou expiré.',
-      ACCOUNT_SUSPENDED: 'Ce compte est suspendu.',
-    },
   },
   branches: {
     title: 'Choisissez votre point de vente',
