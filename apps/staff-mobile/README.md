@@ -19,13 +19,14 @@ dark (dark by default for kitchens). Expo SDK 58, shared components from `packag
 
 ## Run
 
-Same setup as the customer app (see `apps/customer-mobile/README.md`): API running, `.env` with
-`EXPO_PUBLIC_API_URL`, then `pnpm --filter @pickuply/staff-mobile start` and open in Expo Go.
+Same setup as the customer app (see `apps/customer-mobile/README.md`): run
+`infrastructure\scripts\start-dev.ps1`, start the API, then
+`pnpm --filter @pickuply/staff-mobile start:lan` and scan the QR code with Expo Go.
 
 Demo account: `staff@pickuply.dev` / `Pickuply2026` (Dar El Lablabi — Lafayette, with live orders).
 Managers/owners can use `manager@` / `owner@pickuply.dev` to see every branch.
 
 ## Commands
 
-`start` · `test` · `typecheck` · `export:check` (full Android bundle) ·
+`start:lan` (Expo Go) · `start` (development build) · `test` · `typecheck` · `export:check` (full Android bundle) ·
 `maestro test apps/staff-mobile/.maestro` (needs Maestro + device).
