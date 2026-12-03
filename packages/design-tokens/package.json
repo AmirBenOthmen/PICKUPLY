@@ -1,0 +1,27 @@
+{
+  "name": "@pickuply/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PICKUPLY design tokens: colors, typography, spacing, radii, shadows, motion.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./css": "./css/tokens.css",
+    "./assets/*": "./assets/*",
+    "./tailwind-preset": "./tailwind/preset.cjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsx scripts/build.ts",
+    "icons": "tsx scripts/icons.ts"
+  },
+  "devDependencies": {
+    "@pickuply/config": "workspace:*",
+    "@types/node": "^24.19.4",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

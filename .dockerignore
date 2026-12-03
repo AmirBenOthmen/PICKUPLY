@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.expo
+**/.expo-export
+**/coverage
+**/test-results
+**/playwright-report
+**/src/generated
+**/.env
+**/.env.*
+!**/.env.example
+.git
+backend/api/uploads
+apps/customer-mobile
+apps/staff-mobile

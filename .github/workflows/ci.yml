@@ -1,0 +1,230 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'chore/**', 'fix/**', 'docs/**']
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, lint, typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Placeholder only: Prisma needs a syntactically valid URL to load its config.
+      # No database is contacted in this job.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6 # version read from "packageManager" in package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @pickuply/api db:generate
+
+      - name: Validate Prisma schema
+        run: pnpm --filter @pickuply/api db:validate
+
+      - name: Docker policy (production only, never in local dev scripts)
+        run: |
+          if grep -rniE 'docker|compose' --include=package.json --include='*.ps1'                --exclude-dir=node_modules --exclude-dir=infrastructure/docker . ; then
+            echo "::error::Docker is reserved for production deployment (CLAUDE.md, D-005)"; exit 1
+          fi
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+        env:
+          # Type-aware linting across every app and package needs more than Node's default heap.
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+  api-e2e:
+    name: API end-to-end tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI-only throwaway credentials for the ephemeral service container.
+      DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply
+      TEST_DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply_test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @pickuply/api db:generate
+
+      - name: Apply migrations to an empty database
+        run: pnpm --filter @pickuply/api db:deploy
+
+      - name: End-to-end tests
+        run: pnpm --filter @pickuply/api test:e2e
+
+  web-e2e:
+    name: Dashboard, tracking page and accessibility (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI-only throwaway values for an ephemeral environment.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply
+      JWT_ACCESS_SECRET: ci-access-secret-only-for-ephemeral-runs-000000
+      TRACKING_TOKEN_SECRET: ci-tracking-secret-only-for-ephemeral-runs-0000
+      CORS_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare database (migrations + demo data)
+        run: |
+          pnpm --filter @pickuply/api db:generate
+          pnpm --filter @pickuply/api db:deploy
+          pnpm --filter @pickuply/api db:seed
+
+      - name: Build and start the API
+        run: |
+          pnpm --filter @pickuply/api build
+          node backend/api/dist/main.js > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 2; done
+
+      - name: Install Chromium
+        run: pnpm --filter @pickuply/admin-web exec playwright install --with-deps chromium
+
+      - name: Playwright tests
+        run: pnpm --filter @pickuply/admin-web e2e
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: |
+            apps/admin-web/test-results
+            api.log
+          retention-days: 7
+
+  docker-images:
+    name: Production images (build and smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build images
+        run: |
+          docker build -f infrastructure/docker/api.Dockerfile --target migrate -t pickuply-api:migrate .
+          docker build -f infrastructure/docker/api.Dockerfile --target runtime -t pickuply-api:ci .
+          docker build -f infrastructure/docker/admin.Dockerfile --build-arg VITE_API_URL=https://api.example.tn -t pickuply-admin:ci .
+
+      - name: Migrate and seed reference data with the migrate image
+        run: docker run --rm --network host -e DATABASE_URL=postgresql://pickuply:pickuply@localhost:5432/pickuply pickuply-api:migrate
+
+      - name: Start the API image with production settings and check health
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://pickuply:pickuply@localhost:5432/pickuply \
+            -e JWT_ACCESS_SECRET=ci-access-secret-only-for-ephemeral-runs-000000 \
+            -e TRACKING_TOKEN_SECRET=ci-tracking-secret-only-for-ephemeral-runs-0000 \
+            -e CORS_ORIGINS=https://admin.example.tn \
+            -e PUBLIC_API_URL=https://api.example.tn \
+            -e PUBLIC_TRACKING_BASE_URL=https://example.tn/t \
+            pickuply-api:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 2; done
+          curl -sf http://localhost:3000/v1/cuisines | grep -q tunisienne
+          docker logs api | head -5
+
+      - name: Start the dashboard image
+        run: |
+          docker run -d --name admin -p 8080:8080 pickuply-admin:ci
+          for i in $(seq 1 15); do curl -sf http://localhost:8080/ -o /dev/null && break; sleep 1; done
+          echo "check: SPA fallback serves index.html for deep links"
+          curl -sf http://localhost:8080/r/some/deep/link | grep -q '<div id="root">'
+          echo "check: security headers on pages and assets"
+          curl -sI http://localhost:8080/ | tee /dev/stderr | grep -qi 'x-frame-options: deny'
+          ASSET=$(curl -sf http://localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -sI "http://localhost:8080$ASSET" | tee /dev/stderr | grep -qi 'x-content-type-options: nosniff'
+          echo "check: hashed assets are cached immutably"
+          curl -sI "http://localhost:8080$ASSET" | grep -qi 'immutable'

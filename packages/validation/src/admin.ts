@@ -1,0 +1,52 @@
+import { PROMOTION_TYPES } from '@pickuply/shared-types';
+import { z } from 'zod';
+import { msg, say } from './messages.js';
+import { idSchema, moneySchema } from './common.js';
+
+const optionalDate = z.iso.datetime().nullable().optional();
+
+export const promotionSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9-]{3,30}$/, msg('PROMO_CODE_FORMAT')),
+    title: z.string().trim().min(2).max(80),
+    description: z.string().trim().max(300).nullable().optional(),
+    type: z.enum(PROMOTION_TYPES),
+    value: z.number().int().min(1),
+    minSubtotal: moneySchema.default(0),
+    maxDiscount: moneySchema.nullable().optional(),
+    startsAt: optionalDate,
+    endsAt: optionalDate,
+    usageLimit: z.number().int().min(1).nullable().optional(),
+    perCustomerLimit: z.number().int().min(1).nullable().optional(),
+    isActive: z.boolean().default(true),
+  })
+  .refine((p) => p.type !== 'PERCENT' || p.value <= 100, {
+    error: say('PERCENT_MAX'),
+    path: ['value'],
+  })
+  .refine((p) => !p.startsAt || !p.endsAt || p.startsAt < p.endsAt, {
+    error: say('END_BEFORE_START'),
+    path: ['endsAt'],
+  });
+export type PromotionInput = z.infer<typeof promotionSchema>;
+
+export const analyticsQuerySchema = z
+  .object({
+    from: z.iso.date(),
+    to: z.iso.date(),
+    branchId: idSchema.optional(),
+  })
+  .refine((q) => q.from <= q.to, { error: say('RANGE_ORDER') })
+  .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 <= 366, {
+    error: say('RANGE_TOO_LONG'),
+  });
+export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>;
+
+export const planChangeSchema = z.object({
+  planCode: z.string().trim().toUpperCase().min(2).max(30),
+});
+export type PlanChangeInput = z.infer<typeof planChangeSchema>;
