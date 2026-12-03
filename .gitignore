@@ -74,3 +74,6 @@ backend/api/uploads/
 
 # Playwright
 apps/admin-web/e2e/screenshots/
+
+# Local database backups
+backups/
