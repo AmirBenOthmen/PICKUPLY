@@ -36,6 +36,8 @@ pnpm --filter @pickuply/api dev               # API with watch mode on http://lo
 pnpm --filter @pickuply/api test:e2e          # API e2e tests on the pickuply_test database
 pnpm --filter @pickuply/customer-mobile start # Expo dev server (see apps/customer-mobile/README.md)
 pnpm --filter @pickuply/customer-mobile export:check   # full Android Metro bundle (no device)
+pnpm --filter @pickuply/admin-web dev         # dashboard on http://localhost:5173 (proxies the API)
+pnpm --filter @pickuply/admin-web e2e         # Playwright (API running with demo data)
 pnpm --filter @pickuply/api db:migrate        # also: db:generate, db:validate, db:check, db:deploy, db:seed, db:reset, db:studio
 powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database.ps1   # one-time local DB + .env
 ```

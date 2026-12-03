@@ -83,10 +83,25 @@ against the caller's membership, role and branch assignment.
 | POST         | `/staff/branches/:bid/pickups`        | `order.manage` — `{ token }` (raw token or full QR URL)         |
 | GET          | `/staff/branches/:bid/stats`          | `analytics.view` (`?date=YYYY-MM-DD`)                           |
 
+## Dashboard management
+
+| Method         | Path                                                                                                | Permission            |
+| -------------- | --------------------------------------------------------------------------------------------------- | --------------------- |
+| GET            | `/manage/restaurants/:rid/analytics?from&to&branchId`                                               | `analytics.view`      |
+| GET            | `/manage/restaurants/:rid/orders?status&branchId&q&from&to`                                         | `order.view`          |
+| GET/POST       | `/manage/restaurants/:rid/promotions`                                                               | `promotion.manage`    |
+| PATCH/DELETE   | `/manage/promotions/:id` (used codes are deactivated, not deleted)                                  | `promotion.manage`    |
+| POST           | `/manage/restaurants/:rid/uploads` (multipart `file`; JPEG/PNG/WebP ≤ 5 MB, checked by magic bytes) | `menu.manage`         |
+| GET            | `/manage/restaurants/:rid/subscription`                                                             | `subscription.manage` |
+| POST           | `/manage/restaurants/:rid/subscription/upgrade-requests`                                            | `subscription.manage` |
+| GET/PUT/DELETE | `/me/favorites…`, `GET /me/notifications`, `POST /me/notifications/read`, `POST /me/push-devices`   | authenticated         |
+
+Uploaded files are served from `/uploads/*` (immutable, `nosniff`, cross-origin resource policy).
+
 ## Platform administration (`SUPER_ADMIN` only)
 
 `GET /admin/stats` · `GET /admin/restaurants` · `PATCH /admin/restaurants/:id/status` ·
-`GET /admin/users` · `PATCH /admin/users/:id/status` · `GET /admin/plans` · `GET /admin/audit-logs`
+`GET /admin/users` · `PATCH /admin/users/:id/status` · `GET /admin/plans` · `PATCH /admin/restaurants/:id/plan` · `GET /admin/audit-logs`
 
 ## Order lifecycle
 
