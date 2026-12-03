@@ -4,7 +4,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './common/audit/audit.module.js';
 import { AuthCoreModule } from './common/auth/auth-core.module.js';
 import { AllExceptionsFilter } from './common/http/exception.filter.js';
-import { ConfigModule } from './config/config.module.js';
+import { ConfigModule, ENV } from './config/config.module.js';
+import type { Env } from './config/env.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
@@ -27,7 +28,14 @@ import { PrismaModule } from './prisma/prisma.module.js';
     MailModule,
     AuthCoreModule,
     // Default rate limit: 120 requests / minute / IP. Credential routes are stricter.
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    // Disabled in automated tests, which log in many times from one address.
+    ThrottlerModule.forRootAsync({
+      inject: [ENV],
+      useFactory: (env: Env) => ({
+        throttlers: [{ ttl: 60_000, limit: 120 }],
+        skipIf: () => env.NODE_ENV === 'test',
+      }),
+    }),
     HealthModule,
     AuthModule,
     MeModule,

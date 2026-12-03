@@ -60,6 +60,18 @@ export function pickuplyConfig({ tsconfigRootDir }) {
         '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       },
     },
+    {
+      // Tests read untyped HTTP response bodies (supertest) and build fixtures freely.
+      files: ['**/test/**/*.ts', '**/*.spec.ts', '**/*.test.ts', '**/*.e2e-spec.ts'],
+      rules: {
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-call': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
+        '@typescript-eslint/no-unsafe-return': 'off',
+        '@typescript-eslint/no-non-null-assertion': 'off',
+      },
+    },
     // Must stay last: turns off stylistic rules that conflict with Prettier.
     prettier,
   );
