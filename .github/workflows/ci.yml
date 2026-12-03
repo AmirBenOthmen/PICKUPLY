@@ -165,3 +165,54 @@ jobs:
             apps/admin-web/test-results
             api.log
           retention-days: 7
+
+  docker-images:
+    name: Production images (build and smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build images
+        run: |
+          docker build -f infrastructure/docker/api.Dockerfile --target migrate -t pickuply-api:migrate .
+          docker build -f infrastructure/docker/api.Dockerfile --target runtime -t pickuply-api:ci .
+          docker build -f infrastructure/docker/admin.Dockerfile --build-arg VITE_API_URL=https://api.example.tn -t pickuply-admin:ci .
+
+      - name: Migrate and seed reference data with the migrate image
+        run: docker run --rm --network host -e DATABASE_URL=postgresql://pickuply:pickuply@localhost:5432/pickuply pickuply-api:migrate
+
+      - name: Start the API image with production settings and check health
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://pickuply:pickuply@localhost:5432/pickuply \
+            -e JWT_ACCESS_SECRET=ci-access-secret-only-for-ephemeral-runs-000000 \
+            -e TRACKING_TOKEN_SECRET=ci-tracking-secret-only-for-ephemeral-runs-0000 \
+            -e CORS_ORIGINS=https://admin.example.tn \
+            -e PUBLIC_API_URL=https://api.example.tn \
+            -e PUBLIC_TRACKING_BASE_URL=https://example.tn/t \
+            pickuply-api:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 2; done
+          curl -sf http://localhost:3000/v1/cuisines | grep -q tunisienne
+          docker logs api | head -5
+
+      - name: Start the dashboard image
+        run: |
+          docker run -d --name admin -p 8080:8080 pickuply-admin:ci
+          for i in $(seq 1 15); do curl -sf http://localhost:8080/ -o /dev/null && break; sleep 1; done
+          curl -sf http://localhost:8080/r/some/deep/link | grep -q '<div id="root">'
+          curl -sI http://localhost:8080/ | grep -qi 'x-frame-options: deny'
