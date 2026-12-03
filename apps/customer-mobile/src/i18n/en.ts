@@ -236,5 +236,9 @@ type Widen<T> = T extends string
   ? string
   : T extends readonly (infer U)[]
     ? Widen<U>[]
-    : { [K in keyof T]: Widen<T[K]> };
+    : { [K in keyof T]: Widen<T[K]> } & Partial<Record<ExtraPlurals<keyof T>, string>>;
+/** Languages such as Arabic need more plural forms than English (`_zero`, `_two`, `_few`, `_many`). */
+type ExtraPlurals<K> = K extends `${infer Base}_other`
+  ? `${Base}_${'zero' | 'two' | 'few' | 'many'}`
+  : never;
 export type Translation = Widen<typeof en>;
