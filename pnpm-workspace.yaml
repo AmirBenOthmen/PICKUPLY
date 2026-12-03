@@ -8,3 +8,9 @@ nodeLinker: hoisted
 
 # Workspace packages must be referenced explicitly with the workspace: protocol.
 linkWorkspacePackages: false
+
+# pnpm 10 blocks dependency install scripts by default (supply-chain protection).
+# Only packages listed here may run them.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
