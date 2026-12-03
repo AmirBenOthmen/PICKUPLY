@@ -20,7 +20,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { daysAgo, money, shortDate, chartsAnimate } from '@/lib/format';
+import { useChartProps } from '@/lib/charts';
+import { count, daysAgo, money, percent, shortDate, chartsAnimate } from '@/lib/format';
 import { type Analytics as Data, useAnalytics, useRestaurant } from '@/lib/queries';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
@@ -38,21 +39,9 @@ import {
   YAxis,
 } from 'recharts';
 
-const axis = {
-  stroke: 'var(--muted-foreground)',
-  fontSize: 12,
-  tickLine: false,
-  axisLine: false,
-} as const;
-const tooltipStyle = {
-  background: 'var(--popover)',
-  border: '1px solid var(--border)',
-  borderRadius: 12,
-};
-
-function exportCsv(data: Data, name: string) {
+function exportCsv(data: Data, name: string, header: string[]) {
   const rows = [
-    ['date', 'orders', 'completed', 'cancelled', 'revenue_tnd', 'avg_prep_min'],
+    header,
     ...data.daily.map((d) => [
       d.date,
       d.orders,
@@ -81,6 +70,7 @@ export default function Analytics() {
   const [branchId, setBranchId] = useState('all');
   const data = useAnalytics(rid, from, to, branchId === 'all' ? undefined : branchId);
   const currency = restaurant.data?.currency ?? 'TND';
+  const chart = useChartProps();
 
   return (
     <>
@@ -91,7 +81,14 @@ export default function Analytics() {
             <Button
               variant="outline"
               onClick={() => {
-                exportCsv(data.data, restaurant.data?.slug ?? 'pickuply');
+                exportCsv(data.data, restaurant.data?.slug ?? 'pickuply', [
+                  t('analytics.csv.date'),
+                  t('analytics.csv.orders'),
+                  t('analytics.csv.completed'),
+                  t('analytics.csv.cancelled'),
+                  t('analytics.csv.revenue'),
+                  t('analytics.csv.prep'),
+                ]);
               }}
             >
               <Download className="size-4" />
@@ -164,20 +161,20 @@ export default function Analytics() {
             />
             <KpiCard
               label={t('overview.completed')}
-              value={String(data.data.kpis.completed)}
+              value={count(data.data.kpis.completed)}
               current={data.data.kpis.completed}
               previous={data.data.previous.completed}
             />
             <KpiCard
               label={t('overview.cancellationRate')}
-              value={`${data.data.kpis.cancellationRate} %`}
+              value={percent(data.data.kpis.cancellationRate)}
               current={data.data.kpis.cancellationRate}
               previous={data.data.previous.cancellationRate}
               higherIsBetter={false}
             />
             <KpiCard
               label={t('overview.customers')}
-              value={String(data.data.kpis.uniqueCustomers)}
+              value={count(data.data.kpis.uniqueCustomers)}
               current={data.data.kpis.uniqueCustomers}
               previous={data.data.previous.uniqueCustomers}
             />
@@ -193,9 +190,9 @@ export default function Analytics() {
                     data={data.data.daily.map((d) => ({ ...d, label: shortDate(d.date) }))}
                   >
                     <CartesianGrid vertical={false} stroke="var(--border)" />
-                    <XAxis dataKey="label" {...axis} minTickGap={24} />
-                    <YAxis {...axis} width={32} />
-                    <Tooltip contentStyle={tooltipStyle} />
+                    <XAxis dataKey="label" {...chart.xAxis} minTickGap={24} />
+                    <YAxis {...chart.yAxis} width={32} />
+                    <Tooltip contentStyle={chart.tooltipStyle} />
                     <Line
                       isAnimationActive={chartsAnimate()}
                       type="monotone"
@@ -220,12 +217,16 @@ export default function Analytics() {
                     <CartesianGrid vertical={false} stroke="var(--border)" />
                     <XAxis
                       dataKey="hour"
-                      {...axis}
-                      tickFormatter={(h: number) => `${h}h`}
+                      {...chart.xAxis}
+                      tickFormatter={(h: number) => t('analytics.hourTick', { hour: h })}
                       interval={2}
                     />
-                    <YAxis {...axis} width={32} allowDecimals={false} />
-                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--muted)' }} />
+                    <YAxis {...chart.yAxis} width={32} allowDecimals={false} />
+                    <Tooltip
+                      contentStyle={chart.tooltipStyle}
+                      cursor={{ fill: 'var(--muted)' }}
+                      labelFormatter={(h) => t('analytics.hourTick', { hour: Number(h) })}
+                    />
                     <Bar
                       isAnimationActive={chartsAnimate()}
                       dataKey="orders"
@@ -257,8 +258,8 @@ export default function Analytics() {
                   {data.data.branches.map((b) => (
                     <TableRow key={b.branchId}>
                       <TableCell className="font-medium">{b.name}</TableCell>
-                      <TableCell className="text-end tabular-nums">{b.orders}</TableCell>
-                      <TableCell className="text-end tabular-nums">{b.cancelled}</TableCell>
+                      <TableCell className="text-end tabular-nums">{count(b.orders)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{count(b.cancelled)}</TableCell>
                       <TableCell className="text-end tabular-nums">
                         {b.avgPrepMinutes === null
                           ? '—'

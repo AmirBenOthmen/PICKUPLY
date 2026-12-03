@@ -28,6 +28,19 @@ export async function sessionToken(email: string): Promise<string> {
   return (await sessionFor(email)).accessToken;
 }
 
+/** Saves the language on a demo account (the dashboard applies it after sign-in). */
+export async function setAccountLocale(email: string, locale: 'fr' | 'en' | 'ar') {
+  const res = await fetch(`${API}/v1/me`, {
+    method: 'PATCH',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${await sessionToken(email)}`,
+    },
+    body: JSON.stringify({ locale }),
+  });
+  expect(res.status, `PATCH /me locale for ${email}`).toBe(200);
+}
+
 /** Restaurant id from its public slug (demo data). */
 export async function restaurantId(slug: string): Promise<string> {
   const res = await fetch(`${API}/v1/restaurants/${slug}`);

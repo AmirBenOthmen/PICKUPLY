@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { moneyLocale } from '@/i18n';
+import { intlLocale } from '@/i18n';
 import { type Branch, keys, type ManagedRestaurant, useRestaurant } from '@/lib/queries';
 import { api, ApiError } from '@pickuply/api-client';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,7 +26,7 @@ import { useParams } from 'react-router';
 import { toast } from 'sonner';
 
 const dayName = (d: number) =>
-  new Intl.DateTimeFormat(moneyLocale(), { weekday: 'long' }).format(new Date(2026, 10, 1 + d));
+  new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' }).format(new Date(2026, 10, 1 + d));
 
 function ProfileCard({ r }: { r: ManagedRestaurant }) {
   const { t } = useTranslation();

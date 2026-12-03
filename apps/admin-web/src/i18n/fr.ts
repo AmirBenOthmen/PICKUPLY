@@ -14,6 +14,8 @@ const fr = {
     restaurants: 'Restaurants',
     users: 'Utilisateurs',
     audit: 'Journal d’audit',
+    main: 'Navigation principale',
+    openMenu: 'Ouvrir le menu',
   },
   common: {
     save: 'Enregistrer',
@@ -211,6 +213,15 @@ const fr = {
     to: 'Au',
     branch: 'Adresse',
     export: 'Exporter (CSV)',
+    hourTick: '{{hour}} h',
+    csv: {
+      date: 'date',
+      orders: 'commandes',
+      completed: 'retirées',
+      cancelled: 'annulées',
+      revenue: 'chiffre_affaires_tnd',
+      prep: 'préparation_moy_min',
+    },
   },
   subscription: {
     title: 'Abonnement',

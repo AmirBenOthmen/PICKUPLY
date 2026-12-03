@@ -17,7 +17,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { setLanguage } from '@/i18n';
+import { LANGUAGES, LANGUAGE_NAMES, type Language, useLocale } from '@/i18n';
+import { useAccountLanguage, useLanguagePreference } from '@/lib/language';
 import { useMe } from '@/lib/queries';
 import { useSession } from '@/lib/session';
 import { type ThemePreference, useThemeStore } from '@/lib/theme';
@@ -108,7 +109,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     { to: '/platform/audit', label: t('nav.audit'), icon: ScrollText },
   ];
   return (
-    <nav aria-label="Main" className="flex h-full flex-col gap-6 p-4">
+    <nav aria-label={t('nav.main')} className="flex h-full flex-col gap-6 p-4">
       <div className="flex items-center gap-2.5 px-2">
         <img src="/logo-mark.svg" alt="" className="size-9" />
         <div>
@@ -152,7 +153,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function UserMenu() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { lang } = useLocale();
+  const changeLanguage = useLanguagePreference();
   const me = useMe();
   const signOut = useSession((s) => s.signOut);
   const navigate = useNavigate();
@@ -191,13 +194,16 @@ function UserMenu() {
           {t('common.language')}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup
-          value={i18n.language}
+          value={lang}
           onValueChange={(v) => {
-            setLanguage(v as 'fr' | 'en');
+            changeLanguage(v as Language);
           }}
         >
-          <DropdownMenuRadioItem value="fr">Français</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
+          {LANGUAGES.map((l) => (
+            <DropdownMenuRadioItem key={l} value={l} lang={l} dir="auto">
+              {LANGUAGE_NAMES[l]}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -205,7 +211,7 @@ function UserMenu() {
             void signOut().then(() => navigate('/login'));
           }}
         >
-          <LogOut className="size-4" /> {t('common.signOut')}
+          <LogOut className="size-4 rtl:-scale-x-100" /> {t('common.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -214,6 +220,9 @@ function UserMenu() {
 
 export function AppShell({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
+  const { rtl } = useLocale();
+  useAccountLanguage();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <aside className="hidden border-e bg-card lg:block">
@@ -225,12 +234,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-background/85 px-4 backdrop-blur sm:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                aria-label={t('nav.openMenu')}
+              >
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetContent side={rtl ? 'right' : 'left'} className="w-72 p-0">
+              <SheetTitle className="sr-only">{t('nav.openMenu')}</SheetTitle>
               <Sidebar
                 onNavigate={() => {
                   setOpen(false);
