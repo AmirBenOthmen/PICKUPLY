@@ -1,0 +1,10 @@
+{
+  "extends": "@pickuply/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["nativewind/types"]
+  },
+  "include": ["src"]
+}
