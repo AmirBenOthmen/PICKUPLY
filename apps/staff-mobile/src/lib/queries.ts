@@ -1,0 +1,136 @@
+import {
+  ACTIVE_ORDER_STATUSES,
+  type OrderStatus,
+  type OrderView,
+  type Page,
+} from '@pickuply/shared-types';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError } from './api';
+
+export interface StaffBranch {
+  id: string;
+  name: string;
+  city: string;
+  role: 'OWNER' | 'MANAGER' | 'STAFF';
+  restaurant: { id: string; name: string; logoUrl: string | null };
+}
+
+export interface BranchStats {
+  date: string;
+  totalOrders: number;
+  completed: number;
+  cancelled: number;
+  active: number;
+  revenue: number;
+  avgPrepMinutes: number | null;
+  hourly: { hour: number; count: number }[];
+}
+
+export interface StaffMenuCategory {
+  id: string;
+  name: string;
+  products: {
+    id: string;
+    name: string;
+    price: number;
+    isAvailable: boolean;
+    branchOverrides: { branchId: string; isAvailable: boolean; priceOverride: number | null }[];
+  }[];
+}
+
+export const keys = {
+  branches: ['staff', 'branches'] as const,
+  board: (branchId: string) => ['staff', 'board', branchId] as const,
+  order: (id: string) => ['staff', 'order', id] as const,
+  stats: (branchId: string) => ['staff', 'stats', branchId] as const,
+  menu: (restaurantId: string) => ['staff', 'menu', restaurantId] as const,
+};
+
+export const useMyBranches = () =>
+  useQuery({ queryKey: keys.branches, queryFn: () => api<StaffBranch[]>('/me/branches') });
+
+/** Active orders of the branch (oldest first). Polls every 30 s as a safety net behind realtime. */
+export const useBoard = (branchId: string) =>
+  useQuery({
+    queryKey: keys.board(branchId),
+    queryFn: () =>
+      api<Page<OrderView>>(`/staff/branches/${branchId}/orders`, {
+        query: { status: ACTIVE_ORDER_STATUSES.join(','), pageSize: 100 },
+      }),
+    refetchInterval: 30_000,
+  });
+
+export const useStaffOrder = (id: string) =>
+  useQuery({ queryKey: keys.order(id), queryFn: () => api<OrderView>(`/staff/orders/${id}`) });
+
+export const useStats = (branchId: string) =>
+  useQuery({
+    queryKey: keys.stats(branchId),
+    queryFn: () => api<BranchStats>(`/staff/branches/${branchId}/stats`),
+    refetchInterval: 60_000,
+  });
+
+export const useStaffMenu = (restaurantId: string) =>
+  useQuery({
+    queryKey: keys.menu(restaurantId),
+    queryFn: () => api<StaffMenuCategory[]>(`/manage/restaurants/${restaurantId}/menu`),
+  });
+
+/**
+ * Status change with optimistic UI and version check: the board updates instantly; if another
+ * device changed the order first (409), the board is refetched and the error surfaced.
+ */
+export function useTransition(branchId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ order, to, reason }: { order: OrderView; to: OrderStatus; reason?: string }) =>
+      api<OrderView>(`/staff/orders/${order.id}/transitions`, {
+        method: 'POST',
+        body: { to, expectedVersion: order.version, ...(reason ? { reason } : {}) },
+      }),
+    onMutate: async ({ order, to }) => {
+      await qc.cancelQueries({ queryKey: keys.board(branchId) });
+      const previous = qc.getQueryData<Page<OrderView>>(keys.board(branchId));
+      if (previous) {
+        const items = ['COMPLETED', 'CANCELLED'].includes(to)
+          ? previous.items.filter((o) => o.id !== order.id)
+          : previous.items.map((o) => (o.id === order.id ? { ...o, status: to } : o));
+        qc.setQueryData(keys.board(branchId), { ...previous, items });
+      }
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(keys.board(branchId), ctx.previous);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.board(branchId) });
+      void qc.invalidateQueries({ queryKey: keys.stats(branchId) });
+    },
+  });
+}
+
+export function usePickup(branchId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (token: string) =>
+      api<OrderView>(`/staff/branches/${branchId}/pickups`, { method: 'POST', body: { token } }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.board(branchId) });
+      void qc.invalidateQueries({ queryKey: keys.stats(branchId) });
+    },
+  });
+}
+
+export function useBranchAvailability(branchId: string, restaurantId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, isAvailable }: { productId: string; isAvailable: boolean }) =>
+      api(`/manage/branches/${branchId}/products/${productId}`, {
+        method: 'PUT',
+        body: { isAvailable },
+      }),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.menu(restaurantId) }),
+  });
+}
+
+export const isConflict = (e: unknown) => e instanceof ApiError && e.status === 409;
