@@ -358,6 +358,54 @@ export class OrdersService {
     };
   }
 
+  /** Dashboard order table: every branch of the restaurant the caller may see. */
+  async listForRestaurant(
+    user: AuthUser,
+    restaurantId: string,
+    query: OrderListQuery & { branchId?: string | undefined },
+  ) {
+    const access = await this.access.forRestaurant(user, restaurantId, Permission.ORDER_VIEW);
+    if (query.branchId && access.branchIds !== null && !access.branchIds.includes(query.branchId)) {
+      throw new AppError(
+        'FORBIDDEN',
+        'You do not have access to this branch',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    const where: Prisma.OrderWhereInput = {
+      restaurantId,
+      ...(query.branchId
+        ? { branchId: query.branchId }
+        : access.branchIds !== null
+          ? { branchId: { in: access.branchIds } }
+          : {}),
+      ...(query.status && { status: { in: query.status } }),
+      ...(query.q && { number: { contains: query.q.replace(/^#/, '') } }),
+      ...((query.from ?? query.to) && {
+        createdAt: {
+          ...(query.from && { gte: new Date(query.from) }),
+          ...(query.to && { lt: new Date(query.to) }),
+        },
+      }),
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        include: orderInclude,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+    return {
+      items: items.map((o) => this.view(o, 'staff')),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
+  }
+
   async getForStaff(user: AuthUser, orderId: string) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
