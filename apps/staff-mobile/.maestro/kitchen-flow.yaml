@@ -1,0 +1,18 @@
+# Staff sign-in → branch → accept the newest order → mark it ready.
+# Requires the API with demo data (db:seed) — the seed creates live orders at Lafayette.
+appId: tn.pickuply.staff
+---
+- launchApp:
+    clearState: true
+- tapOn: "E-mail"
+- inputText: "staff@pickuply.dev"
+- tapOn: "Mot de passe"
+- inputText: "Pickuply2026"
+- tapOn: "Se connecter"
+- tapOn: "Dar El Lablabi"
+- assertVisible: "En direct"
+- tapOn: "Accepter"
+- tapOn: "Acceptées"
+- tapOn: "Lancer la préparation"
+- tapOn: "En préparation"
+- assertVisible: "Marquer prête"
