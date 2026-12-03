@@ -1,11 +1,69 @@
+# ── Dependencies ─────────────────────────────
 node_modules/
+.pnpm-store/
+
+# ── Build outputs ────────────────────────────
 dist/
 build/
-.expo/
+out/
+*.tsbuildinfo
+.turbo/
+
+# ── Environment & secrets ────────────────────
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+!debug.keystore
+google-services.json
+GoogleService-Info.plist
+credentials.json
+
+# ── Prisma ───────────────────────────────────
+**/generated/prisma/
+*.db
+*.db-journal
+*.sqlite
+
+# ── Expo / React Native ──────────────────────
+.expo/
+.expo-shared/
+web-build/
+expo-env.d.ts
+apps/*/android/
+apps/*/ios/
+.metro-health-check*
+*.apk
+*.aab
+*.ipa
+
+# ── Testing ──────────────────────────────────
 coverage/
+playwright-report/
+test-results/
+.maestro/screenshots/
+
+# ── Logs ─────────────────────────────────────
 *.log
-.vscode/
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# ── Editors & OS ─────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 .idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code local settings ───────────────
+.claude/settings.local.json

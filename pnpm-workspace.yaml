@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'backend/*'
+  - 'packages/*'
+
+# React Native / Metro resolves modules most reliably with a flat node_modules layout.
+nodeLinker: hoisted
+
+# Workspace packages must be referenced explicitly with the workspace: protocol.
+linkWorkspacePackages: false
+
+# pnpm 10 blocks dependency install scripts by default (supply-chain protection).
+# Only packages listed here may run them.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
