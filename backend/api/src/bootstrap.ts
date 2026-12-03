@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
+import { PickuplyIoAdapter } from './modules/realtime/socket-io.adapter.js';
 
 /** HTTP pipeline shared by main.ts and the e2e tests, so tests exercise the real setup. */
 export function configureApp(app: INestApplication): void {
@@ -33,6 +34,7 @@ export function configureApp(app: INestApplication): void {
     ],
     exposedHeaders: ['X-Request-Id'],
   });
+  app.useWebSocketAdapter(new PickuplyIoAdapter(app, env.CORS_ORIGINS));
   app.setGlobalPrefix('v1', { exclude: ['health', 't/{*path}'] });
   app.enableShutdownHooks();
 
