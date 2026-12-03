@@ -1,0 +1,64 @@
+// Shared ESLint flat config for the PICKUPLY monorepo.
+// Apps can append framework-specific configs (React, React Native, NestJS) in later phases.
+import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+/** Paths that are never linted. */
+export const ignores = [
+  '**/node_modules/**',
+  '**/dist/**',
+  '**/build/**',
+  '**/coverage/**',
+  '**/.expo/**',
+  '**/.turbo/**',
+  '**/android/**',
+  '**/ios/**',
+  '**/generated/**',
+  '**/*.d.ts',
+];
+
+/**
+ * Base config: JS recommended rules everywhere, type-aware TypeScript rules on .ts/.tsx files.
+ * @param {{ tsconfigRootDir: string }} options
+ */
+export function pickuplyConfig({ tsconfigRootDir }) {
+  return defineConfig(
+    { ignores },
+    js.configs.recommended,
+    {
+      languageOptions: {
+        ecmaVersion: 2023,
+        sourceType: 'module',
+        globals: { ...globals.node },
+      },
+    },
+    {
+      files: ['**/*.{ts,tsx,mts,cts}'],
+      extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+      languageOptions: {
+        parserOptions: {
+          projectService: true,
+          tsconfigRootDir,
+        },
+      },
+      rules: {
+        '@typescript-eslint/consistent-type-imports': [
+          'error',
+          { fixStyle: 'inline-type-imports' },
+        ],
+        '@typescript-eslint/no-unused-vars': [
+          'error',
+          { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+        ],
+        '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+        'no-console': ['warn', { allow: ['warn', 'error'] }],
+        eqeqeq: ['error', 'always'],
+      },
+    },
+    // Must stay last: turns off stylistic rules that conflict with Prettier.
+    prettier,
+  );
+}
