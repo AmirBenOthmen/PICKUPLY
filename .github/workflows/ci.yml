@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop, 'feature/**', 'chore/**', 'fix/**']
+    branches: [main, develop, 'feature/**', 'chore/**', 'fix/**', 'docs/**']
   pull_request:
     branches: [main, develop]
 
@@ -40,6 +40,12 @@ jobs:
 
       - name: Validate Prisma schema
         run: pnpm --filter @pickuply/api db:validate
+
+      - name: Docker policy (production only, never in local dev scripts)
+        run: |
+          if grep -rniE 'docker|compose' --include=package.json --include='*.ps1'                --exclude-dir=node_modules --exclude-dir=infrastructure/docker . ; then
+            echo "::error::Docker is reserved for production deployment (CLAUDE.md, D-005)"; exit 1
+          fi
 
       - name: Check formatting
         run: pnpm format:check
