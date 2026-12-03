@@ -1,22 +1,29 @@
 /**
  * Development seed: realistic Tunisian demo data for every role.
- * Run: pnpm --filter @pickuply/api db:seed   (or db:reset to wipe and reseed)
- * Never runs in production.
+ *
+ *   pnpm --filter @pickuply/api db:seed
+ *
+ * Idempotent and non-destructive: rerun it at any time to restore the demo data. Demo accounts,
+ * restaurants, branches, hours, menus, team and promotions are upserted by natural keys; the order
+ * history is generated once; the live kitchen orders are refreshed (previous demo orders still in
+ * progress are cancelled, never deleted). Nothing else in the database is touched.
+ *
+ * Guarded (src/config/demo-guard.ts): needs the explicit `--demo` flag, refuses NODE_ENV=production
+ * and non-local database hosts. The API also refuses demo-account sign-ins in production.
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { assertDemoSeedAllowed } from '../src/config/demo-guard.js';
 import { hashPassword } from '../src/modules/auth/password.js';
 import { createTrackingId } from '../src/domain/tracking-token.js';
 import { seedReferenceData } from './reference-data.js';
 
 const envFile = resolve(import.meta.dirname, '../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
-if (process.env.NODE_ENV === 'production')
-  throw new Error('Refusing to seed a production database');
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error('DATABASE_URL is not set');
+assertDemoSeedAllowed(process.env, process.argv);
+const url = process.env.DATABASE_URL ?? '';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
@@ -411,145 +418,219 @@ const RESTAURANTS: RestaurantSeed[] = [
   },
 ];
 
-async function main(): Promise<void> {
-  if (await prisma.restaurant.findUnique({ where: { slug: 'dar-el-lablabi' } })) {
-    console.warn(
-      'Demo data already present. Use `pnpm --filter @pickuply/api db:reset` to wipe and reseed.',
+type Db = typeof prisma;
+
+/** Finds a row by a natural key or creates it; always brings it back to the demo values. */
+async function findOrCreate<T extends { id: string }>(
+  find: () => Promise<T | null>,
+  create: () => Promise<T>,
+  update: (row: T) => Promise<T>,
+): Promise<T> {
+  const row = await find();
+  return row ? update(row) : create();
+}
+
+async function seedRestaurant(
+  db: Db,
+  r: RestaurantSeed,
+  ownerId: string,
+  planId: string,
+): Promise<{
+  id: string;
+  branches: { id: string; prep: number }[];
+  products: { id: string; name: string; price: number; prep: number }[];
+}> {
+  const info = {
+    name: r.name,
+    description: r.description,
+    phone: r.phone,
+    status: r.status ?? ('ACTIVE' as const),
+    deletedAt: null,
+  };
+  const restaurant = await db.restaurant.upsert({
+    where: { slug: r.slug },
+    create: { slug: r.slug, ...info },
+    update: info,
+  });
+  const cuisines = await db.cuisine.findMany({ where: { slug: { in: r.cuisines } } });
+  await db.restaurantCuisine.createMany({
+    data: cuisines.map((c) => ({ restaurantId: restaurant.id, cuisineId: c.id })),
+    skipDuplicates: true,
+  });
+  await db.restaurantMember.upsert({
+    where: { userId_restaurantId: { userId: ownerId, restaurantId: restaurant.id } },
+    create: { userId: ownerId, restaurantId: restaurant.id, role: 'OWNER' },
+    update: { role: 'OWNER', active: true },
+  });
+  await db.subscription.upsert({
+    where: { restaurantId: restaurant.id },
+    create: { restaurantId: restaurant.id, planId, status: 'ACTIVE' },
+    update: { planId, status: 'ACTIVE' },
+  });
+  const menu =
+    (await db.menu.findFirst({ where: { restaurantId: restaurant.id } })) ??
+    (await db.menu.create({ data: { restaurantId: restaurant.id, name: 'Menu' } }));
+
+  const branches = [];
+  for (const b of r.branches) {
+    const data = {
+      street: b.street,
+      city: b.city,
+      governorate: b.governorate,
+      latitude: b.lat,
+      longitude: b.lng,
+      basePrepMinutes: b.prep,
+      deletedAt: null,
+    };
+    const branch = await findOrCreate(
+      () => db.restaurantBranch.findFirst({ where: { restaurantId: restaurant.id, name: b.name } }),
+      () =>
+        db.restaurantBranch.create({
+          data: { restaurantId: restaurant.id, name: b.name, ...data },
+        }),
+      (row) => db.restaurantBranch.update({ where: { id: row.id }, data }),
     );
-    return;
+    for (const d of [0, 1, 2, 3, 4, 5, 6]) {
+      for (const [o, c] of b.hours) {
+        await db.openingHours.upsert({
+          where: { branchId_dayOfWeek_opensAt: { branchId: branch.id, dayOfWeek: d, opensAt: o } },
+          create: { branchId: branch.id, dayOfWeek: d, opensAt: o, closesAt: c % 1440 },
+          update: { closesAt: c % 1440 },
+        });
+      }
+    }
+    branches.push({ id: branch.id, prep: b.prep });
   }
+
+  const products = [];
+  let position = 0;
+  for (const [categoryName, items] of Object.entries(r.menu)) {
+    const categoryPosition = position++;
+    const category = await findOrCreate(
+      () => db.category.findFirst({ where: { restaurantId: restaurant.id, name: categoryName } }),
+      () =>
+        db.category.create({
+          data: {
+            restaurantId: restaurant.id,
+            menuId: menu.id,
+            name: categoryName,
+            position: categoryPosition,
+          },
+        }),
+      (row) => db.category.update({ where: { id: row.id }, data: { position: categoryPosition } }),
+    );
+    for (const [i, p] of items.entries()) {
+      const data = {
+        categoryId: category.id,
+        description: p.description,
+        price: TND(p.price),
+        prepMinutes: p.prep ?? 8,
+        isFeatured: p.featured ?? false,
+        isAvailable: true,
+        tags: p.tags ?? [],
+        position: i,
+        deletedAt: null,
+      };
+      const product = await findOrCreate(
+        () => db.product.findFirst({ where: { restaurantId: restaurant.id, name: p.name } }),
+        () => db.product.create({ data: { restaurantId: restaurant.id, name: p.name, ...data } }),
+        (row) => db.product.update({ where: { id: row.id }, data }),
+      );
+      for (const [j, v] of (p.variants ?? []).entries()) {
+        const vData = { priceDelta: TND(v.delta), isDefault: v.default ?? false, position: j };
+        await findOrCreate(
+          () => db.productVariant.findFirst({ where: { productId: product.id, name: v.name } }),
+          () =>
+            db.productVariant.create({ data: { productId: product.id, name: v.name, ...vData } }),
+          (row) => db.productVariant.update({ where: { id: row.id }, data: vData }),
+        );
+      }
+      for (const [j, g] of (p.groups ?? []).entries()) {
+        const gData = { minSelect: g.min, maxSelect: g.max, position: j };
+        const group = await findOrCreate(
+          () => db.productExtraGroup.findFirst({ where: { productId: product.id, name: g.name } }),
+          () =>
+            db.productExtraGroup.create({
+              data: { productId: product.id, name: g.name, ...gData },
+            }),
+          (row) => db.productExtraGroup.update({ where: { id: row.id }, data: gData }),
+        );
+        for (const [k, e] of g.extras.entries()) {
+          const eData = { priceDelta: TND(e.delta), position: k };
+          await findOrCreate(
+            () => db.productExtra.findFirst({ where: { groupId: group.id, name: e.name } }),
+            () => db.productExtra.create({ data: { groupId: group.id, name: e.name, ...eData } }),
+            (row) => db.productExtra.update({ where: { id: row.id }, data: eData }),
+          );
+        }
+      }
+      products.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        prep: product.prepMinutes,
+      });
+    }
+  }
+  return { id: restaurant.id, branches, products };
+}
+
+async function main(): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   await seedReferenceData(prisma);
   const premium = await prisma.subscriptionPlan.findUniqueOrThrow({ where: { code: 'PREMIUM' } });
   const free = await prisma.subscriptionPlan.findUniqueOrThrow({ where: { code: 'FREE' } });
 
-  const user = (email: string, firstName: string, lastName: string, extra: object = {}) =>
-    prisma.user.upsert({
+  /** Demo accounts are reset on every run: password, names, role, language, active status. */
+  const user = async (
+    email: string,
+    firstName: string,
+    lastName: string,
+    extra: { platformRole?: 'SUPER_ADMIN'; phone?: string } = {},
+  ) => {
+    const reset = {
+      firstName,
+      lastName,
+      passwordHash,
+      locale: 'fr',
+      status: 'ACTIVE' as const,
+      deletedAt: null,
+      platformRole: extra.platformRole ?? ('USER' as const),
+      ...(extra.phone ? { phone: extra.phone } : {}),
+    };
+    const u = await prisma.user.upsert({
       where: { email },
-      update: {},
-      create: {
-        email,
-        firstName,
-        lastName,
-        passwordHash,
-        customerProfile: { create: {} },
-        loyaltyAccount: { create: {} },
-        ...extra,
-      },
+      create: { email, ...reset },
+      update: reset,
     });
+    await prisma.customerProfile.upsert({
+      where: { userId: u.id },
+      create: { userId: u.id },
+      update: {},
+    });
+    await prisma.loyaltyAccount.upsert({
+      where: { userId: u.id },
+      create: { userId: u.id },
+      update: {},
+    });
+    return u;
+  };
   await user('admin@pickuply.dev', 'Yasmine', 'Trabelsi', { platformRole: 'SUPER_ADMIN' });
   const owner = await user('owner@pickuply.dev', 'Karim', 'Ben Salah', { phone: '+21698111222' });
   const manager = await user('manager@pickuply.dev', 'Sonia', 'Gharbi');
   const staff = await user('staff@pickuply.dev', 'Mehdi', 'Jebali');
-  const customers: { id: string }[] = await Promise.all([
-    user('customer@pickuply.dev', 'Amel', 'Bouazizi', { phone: '+21655123456' }),
-    user('nour@example.tn', 'Nour', 'Hammami'),
-    user('ahmed@example.tn', 'Ahmed', 'Mansouri'),
-    user('ines@example.tn', 'Inès', 'Chaabane'),
-  ]);
+  const customers = [
+    await user('customer@pickuply.dev', 'Amel', 'Bouazizi', { phone: '+21655123456' }),
+    await user('nour@example.tn', 'Nour', 'Hammami'),
+    await user('ahmed@example.tn', 'Ahmed', 'Mansouri'),
+    await user('ines@example.tn', 'Inès', 'Chaabane'),
+  ];
 
-  const created: {
-    id: string;
-    branches: { id: string; prep: number }[];
-    products: { id: string; name: string; price: number; prep: number }[];
-  }[] = [];
+  const created = [];
   for (const r of RESTAURANTS) {
-    const cuisineIds = await prisma.cuisine.findMany({ where: { slug: { in: r.cuisines } } });
-    const restaurant = await prisma.restaurant.create({
-      data: {
-        slug: r.slug,
-        name: r.name,
-        description: r.description,
-        phone: r.phone,
-        status: r.status ?? 'ACTIVE',
-        cuisines: { create: cuisineIds.map((c) => ({ cuisineId: c.id })) },
-        members: { create: { userId: owner.id, role: 'OWNER' } },
-        subscription: {
-          create: { planId: r.slug === 'dar-el-lablabi' ? premium.id : free.id, status: 'ACTIVE' },
-        },
-        menus: { create: { name: 'Menu' } },
-      },
-      include: { menus: true },
-    });
-    const branches = [];
-    for (const b of r.branches) {
-      const branch = await prisma.restaurantBranch.create({
-        data: {
-          restaurantId: restaurant.id,
-          name: b.name,
-          street: b.street,
-          city: b.city,
-          governorate: b.governorate,
-          latitude: b.lat,
-          longitude: b.lng,
-          basePrepMinutes: b.prep,
-          openingHours: {
-            create: [0, 1, 2, 3, 4, 5, 6].flatMap((d) =>
-              b.hours.map(([o, c]) => ({ dayOfWeek: d, opensAt: o, closesAt: c % 1440 })),
-            ),
-          },
-        },
-      });
-      branches.push({ id: branch.id, prep: b.prep });
-    }
-    const products = [];
-    let position = 0;
-    for (const [categoryName, items] of Object.entries(r.menu)) {
-      const category = await prisma.category.create({
-        data: {
-          restaurantId: restaurant.id,
-          menuId: restaurant.menus[0]?.id ?? '',
-          name: categoryName,
-          position: position++,
-        },
-      });
-      for (const [i, p] of items.entries()) {
-        const product = await prisma.product.create({
-          data: {
-            restaurantId: restaurant.id,
-            categoryId: category.id,
-            name: p.name,
-            description: p.description,
-            price: TND(p.price),
-            prepMinutes: p.prep ?? 8,
-            isFeatured: p.featured ?? false,
-            tags: p.tags ?? [],
-            position: i,
-            variants: {
-              create: (p.variants ?? []).map((v, j) => ({
-                name: v.name,
-                priceDelta: TND(v.delta),
-                isDefault: v.default ?? false,
-                position: j,
-              })),
-            },
-            extraGroups: {
-              create: (p.groups ?? []).map((g, j) => ({
-                name: g.name,
-                minSelect: g.min,
-                maxSelect: g.max,
-                position: j,
-                extras: {
-                  create: g.extras.map((e, k) => ({
-                    name: e.name,
-                    priceDelta: TND(e.delta),
-                    position: k,
-                  })),
-                },
-              })),
-            },
-          },
-        });
-        products.push({
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          prep: product.prepMinutes,
-        });
-      }
-    }
-    created.push({ id: restaurant.id, branches, products });
+    const plan = r.slug === 'dar-el-lablabi' ? premium.id : free.id;
+    created.push(await seedRestaurant(prisma, r, owner.id, plan));
   }
 
   const [lablabi, burger] = created;
@@ -558,45 +639,60 @@ async function main(): Promise<void> {
   if (!lafayette) throw new Error('seed failed');
 
   // Team: manager for the whole restaurant, staff assigned to the Lafayette branch.
-  await prisma.restaurantMember.create({
-    data: { userId: manager.id, restaurantId: lablabi.id, role: 'MANAGER' },
+  await prisma.restaurantMember.upsert({
+    where: { userId_restaurantId: { userId: manager.id, restaurantId: lablabi.id } },
+    create: { userId: manager.id, restaurantId: lablabi.id, role: 'MANAGER' },
+    update: { role: 'MANAGER', active: true },
   });
-  await prisma.restaurantMember.create({
-    data: {
-      userId: staff.id,
-      restaurantId: lablabi.id,
-      role: 'STAFF',
-      branches: { create: { branchId: lafayette.id } },
+  const staffMember = await prisma.restaurantMember.upsert({
+    where: { userId_restaurantId: { userId: staff.id, restaurantId: lablabi.id } },
+    create: { userId: staff.id, restaurantId: lablabi.id, role: 'STAFF' },
+    update: { role: 'STAFF', active: true },
+  });
+  await prisma.employeeBranch.upsert({
+    where: { memberId_branchId: { memberId: staffMember.id, branchId: lafayette.id } },
+    create: { memberId: staffMember.id, branchId: lafayette.id },
+    update: {},
+  });
+
+  const promotions = [
+    {
+      restaurantId: burger.id,
+      code: 'BIENVENUE',
+      title: '-20% sur votre première commande',
+      type: 'PERCENT' as const,
+      value: 20,
+      maxDiscount: TND(5),
+      perCustomerLimit: 1,
     },
-  });
+    {
+      restaurantId: lablabi.id,
+      code: 'LABLABI2',
+      title: '2 DT offerts dès 10 DT',
+      type: 'FIXED' as const,
+      value: TND(2),
+      minSubtotal: TND(10),
+    },
+  ];
+  for (const promo of promotions) {
+    const reset = { ...promo, isActive: true, startsAt: null, endsAt: null };
+    await prisma.promotion.upsert({
+      where: { restaurantId_code: { restaurantId: promo.restaurantId, code: promo.code } },
+      create: reset,
+      update: reset,
+    });
+  }
 
-  await prisma.promotion.createMany({
-    data: [
-      {
-        restaurantId: burger.id,
-        code: 'BIENVENUE',
-        title: '-20% sur votre première commande',
-        type: 'PERCENT',
-        value: 20,
-        maxDiscount: TND(5),
-        perCustomerLimit: 1,
-      },
-      {
-        restaurantId: lablabi.id,
-        code: 'LABLABI2',
-        title: '2 DT offerts dès 10 DT',
-        type: 'FIXED',
-        value: TND(2),
-        minSubtotal: TND(10),
-      },
-    ],
-  });
-
-  // Order history (last 14 days) for analytics, prep-time history and reviews.
+  // Order history (last 14 days) for analytics, prep-time history and reviews — generated once
+  // per restaurant (skipped when the restaurant already has finished orders).
   let seq = 0;
   const now = Date.now();
   const rand = (n: number) => Math.floor(Math.random() * n);
   for (const r of created.slice(0, 5)) {
+    const finished = await prisma.order.count({
+      where: { restaurantId: r.id, status: { in: ['COMPLETED', 'CANCELLED'] } },
+    });
+    if (finished > 0) continue;
     for (const b of r.branches) {
       for (let k = 0; k < 18; k++) {
         const customer = customers[rand(customers.length)] ?? customers[0];
@@ -701,6 +797,8 @@ async function main(): Promise<void> {
         }
       }
     }
+  }
+  for (const r of created) {
     const agg = await prisma.review.aggregate({
       where: { restaurantId: r.id },
       _avg: { rating: true },
@@ -712,9 +810,38 @@ async function main(): Promise<void> {
     });
   }
 
-  // Live orders at Dar El Lablabi Lafayette so the kitchen board has something to show.
+  // Live orders at Dar El Lablabi Lafayette (the demo kitchen) so the board has something to
+  // show. Orders still in progress there — previous demo orders or leftovers of manual tests — are
+  // cancelled first (kept for history, never deleted), so every run starts from a clean board.
+  const active = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'] as const;
+  const stale = await prisma.order.findMany({
+    where: {
+      status: { in: [...active] },
+      OR: [{ branchId: lafayette.id }, { idempotencyKey: { startsWith: LIVE_KEY } }],
+    },
+    select: { id: true, status: true, version: true },
+  });
+  for (const o of stale) {
+    await prisma.order.update({
+      where: { id: o.id },
+      data: {
+        status: 'CANCELLED',
+        version: o.version + 1,
+        cancelledAt: new Date(),
+        cancelReason: 'Données de démo actualisées',
+        statusHistory: {
+          create: { fromStatus: o.status, toStatus: 'CANCELLED', actorType: 'SYSTEM' },
+        },
+      },
+    });
+  }
+
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }).format(new Date());
-  const live: { status: 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'READY'; minutesAgo: number }[] = [
+  const branchRow = await prisma.restaurantBranch.findUniqueOrThrow({
+    where: { id: lafayette.id },
+  });
+  let sequence = branchRow.orderSequenceDay === day ? branchRow.orderSequence : 0;
+  const live: { status: (typeof active)[number]; minutesAgo: number }[] = [
     { status: 'PENDING', minutesAgo: 1 },
     { status: 'CONFIRMED', minutesAgo: 4 },
     { status: 'PREPARING', minutesAgo: 9 },
@@ -730,7 +857,8 @@ async function main(): Promise<void> {
     const steps = flow.slice(0, flow.indexOf(o.status) + 1);
     await prisma.order.create({
       data: {
-        number: String(i + 1).padStart(3, '0'),
+        number: String((sequence++ % 999) + 1).padStart(3, '0'),
+        idempotencyKey: `${LIVE_KEY}${String(now)}-${String(i)}`,
         customerId: customer.id,
         restaurantId: lablabi.id,
         branchId: lafayette.id,
@@ -777,16 +905,20 @@ async function main(): Promise<void> {
   }
   await prisma.restaurantBranch.update({
     where: { id: lafayette.id },
-    data: { orderSequenceDay: day, orderSequence: live.length },
+    data: { orderSequenceDay: day, orderSequence: sequence },
   });
 
-  console.warn(`Seed complete. Demo accounts (password "${DEMO_PASSWORD}"):
+  console.warn(`Seed complete (${String(stale.length)} orders in progress at the demo kitchen cancelled).
+Demo accounts (password "${DEMO_PASSWORD}"):
   admin@pickuply.dev     platform super admin
   owner@pickuply.dev     owner of all demo restaurants
   manager@pickuply.dev   manager, Dar El Lablabi
   staff@pickuply.dev     staff, Dar El Lablabi — Lafayette
   customer@pickuply.dev  customer`);
 }
+
+/** Marks the live kitchen orders created by this seed (idempotency key prefix). */
+const LIVE_KEY = 'seed-live-';
 
 await main()
   .catch((e: unknown) => {

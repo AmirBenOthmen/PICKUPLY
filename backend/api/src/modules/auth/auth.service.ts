@@ -12,6 +12,7 @@ import { AuditService } from '../../common/audit/audit.service.js';
 import type { AccessTokenPayload } from '../../common/auth/auth-user.js';
 import { AppError } from '../../common/http/app-error.js';
 import { ENV } from '../../config/config.module.js';
+import { isDemoAccount } from '../../config/demo-guard.js';
 import type { Env } from '../../config/env.js';
 import type { User } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -110,6 +111,8 @@ export class AuthService {
       user?.passwordHash ?? (await DUMMY_HASH_PROMISE),
     );
     if (!user || !valid || user.deletedAt) throw invalidCredentials();
+    // Demo accounts share a public password: they can never sign in to a production API.
+    if (this.env.NODE_ENV === 'production' && isDemoAccount(user.email)) throw invalidCredentials();
     if (user.status !== 'ACTIVE') {
       throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended', HttpStatus.FORBIDDEN);
     }

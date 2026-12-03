@@ -86,6 +86,13 @@ pnpm --filter @pickuply/api db:migrate      # apply migrations (also generates t
 pnpm --filter @pickuply/api db:seed         # Tunisian demo restaurants, orders and accounts
 ```
 
+`db:seed` is **idempotent and non-destructive**: rerun it whenever you want to restore the demo
+data (accounts and passwords, restaurants, menus, team, promo codes) and get fresh live orders on
+the demo kitchen board. Nothing is dropped: missing demo rows are created, changed ones are reset,
+orders still in progress at the demo kitchen are cancelled, the order history is generated once.
+It refuses to run without its `--demo` flag (added by the script), with `NODE_ENV=production` or on
+a non-local database; the API also rejects demo-account sign-ins in production.
+
 Demo accounts (development only), password `Pickuply2026`:
 `admin@pickuply.dev` (platform admin), `owner@pickuply.dev`, `manager@pickuply.dev`,
 `staff@pickuply.dev`, `customer@pickuply.dev`.
