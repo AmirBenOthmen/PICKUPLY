@@ -90,3 +90,23 @@ describe('openingHoursSchema', () => {
     ).toBe(false);
   });
 });
+
+describe('admin schemas', () => {
+  it('normalizes promo codes and bounds percentages', async () => {
+    const { promotionSchema, analyticsQuerySchema } = await import('./index.js');
+    expect(
+      promotionSchema.parse({ code: ' bienvenue ', title: 'Hello', type: 'PERCENT', value: 20 })
+        .code,
+    ).toBe('BIENVENUE');
+    expect(
+      promotionSchema.safeParse({ code: 'X1Y', title: 'Hi', type: 'PERCENT', value: 120 }).success,
+    ).toBe(false);
+    expect(
+      promotionSchema.safeParse({ code: 'bad code', title: 'Hi', type: 'FIXED', value: 1000 })
+        .success,
+    ).toBe(false);
+    expect(analyticsQuerySchema.safeParse({ from: '2026-12-10', to: '2026-12-01' }).success).toBe(
+      false,
+    );
+  });
+});
