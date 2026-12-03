@@ -13,6 +13,7 @@ RUN pnpm --filter @pickuply/admin-web exec vite build
 
 FROM nginx:1.29-alpine AS runtime
 COPY infrastructure/docker/admin.nginx.conf /etc/nginx/conf.d/default.conf
+COPY infrastructure/docker/admin.security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /repo/apps/admin-web/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1

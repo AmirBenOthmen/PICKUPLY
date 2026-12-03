@@ -214,5 +214,11 @@ jobs:
         run: |
           docker run -d --name admin -p 8080:8080 pickuply-admin:ci
           for i in $(seq 1 15); do curl -sf http://localhost:8080/ -o /dev/null && break; sleep 1; done
+          echo "check: SPA fallback serves index.html for deep links"
           curl -sf http://localhost:8080/r/some/deep/link | grep -q '<div id="root">'
-          curl -sI http://localhost:8080/ | grep -qi 'x-frame-options: deny'
+          echo "check: security headers on pages and assets"
+          curl -sI http://localhost:8080/ | tee /dev/stderr | grep -qi 'x-frame-options: deny'
+          ASSET=$(curl -sf http://localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -sI "http://localhost:8080$ASSET" | tee /dev/stderr | grep -qi 'x-content-type-options: nosniff'
+          echo "check: hashed assets are cached immutably"
+          curl -sI "http://localhost:8080$ASSET" | grep -qi 'immutable'
