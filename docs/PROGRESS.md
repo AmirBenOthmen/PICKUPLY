@@ -85,28 +85,47 @@ Read this file at the start of every session. Update it at the end of every phas
   - CI: 4 jobs on every work branch (quality, API e2e, Playwright, production images)
   - Decisions D-050 → D-054
 
+- **Post-phase tasks for v0.1.0** (each on its own branch, merged into `develop`)
+  - `docs/docker-policy`: Docker for production deployment only, CI guard on local scripts (D-055)
+  - `feature/admin-arabic`: full Arabic dashboard with RTL layout, mirrored charts, per-user
+    language (`PATCH /me`), Intl formatting, translation-completeness tests in all three apps,
+    Arabic Playwright + axe tests (D-056 → D-059)
+  - `feature/i18n-errors`: closed list of API error codes, shared fr/en/ar error messages,
+    localized Zod messages in `@pickuply/validation`, tests (D-060, D-061)
+  - `chore/device-testing`: `start-dev.ps1` (LAN IP → `.env`), API on `0.0.0.0`, dev CORS for Expo,
+    Expo Go scripts, French manual test plan, device-testing guide (D-062, D-063). Verified on the
+    local Android emulator in Expo Go: full order → kitchen → ready → pickup journey; fixed two
+    layout bugs and untranslated accessibility labels found there
+  - `chore/seed-refresh`: idempotent, non-destructive demo seed with production guards; API rejects
+    demo-account sign-ins in production (D-064, D-065)
+  - `docs/showcase`: README showcase with real screenshots (Playwright + emulator) (D-066, D-067)
+  - `chore/release-v0.1.0`: full verification, security review update, CHANGELOG, release
+- Tests at v0.1.0: 194 unit (API 47, design tokens 71, validation 13, api-client 6, shared types 5,
+  dashboard 14, customer 23, staff 15) + 25 API e2e + 51 Playwright; both Android bundles build
+- **Released:** `main` = v0.1.0 (tag `v0.1.0`)
+
 ## In progress
 
-- Nothing. All seven phases are merged into `develop`. `main` has not been released.
+- Nothing.
 
 ## Remaining
 
-- Release to `main` (tag v1.0.0) — waiting for the owner's explicit request.
-- Follow-ups: Arabic dictionary for the dashboard (D-043), localized Zod field messages (D-033),
-  S3 storage driver and Redis before multi-instance scaling, online payments when a provider is
-  chosen, vendor chunk splitting for the dashboard.
+- Follow-ups: online payments when a provider is chosen, S3 storage driver and Redis before
+  multi-instance scaling, vendor chunk splitting for the dashboard, translated cuisine names
+  (reference data is French only), Maestro flows on a development build.
 
 ## Blocked / needs the user
 
-- Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended (Nest CLI, newer tooling).
-- SMTP provider for real emails (password reset, staff invitations) — see D-024.
-- Licensed food photography for the demo/real restaurants — see D-023.
-- Run the customer app on a phone (Expo Go) — see `apps/customer-mobile/README.md`; Maestro flows
-  need the Maestro CLI and a device/emulator.
-- Push notifications: create an Expo/EAS project and set `EAS_PROJECT_ID` (D-025, D-030).
-- Production: server, domains, SMTP provider, store accounts — see `docs/deployment/README.md`.
+- Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
+- Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun
+  `setup-database.ps1 -Force`.
+- GitHub Actions status could not be read from this machine (no `gh` CLI; API access with the git
+  credential was not permitted): check the Actions tab for `develop`, `main` and the tag.
+- Phone test with the checklist in `docs/testing/manual-test-plan.md`.
+- SMTP provider, Expo/EAS account (push + builds), Apple/Google store accounts, server + domains,
+  licensed food photos — see `docs/deployment/README.md`.
 
 ## Next action
 
-Ask the owner whether to release `develop` to `main` as v1.0.0 (see CLAUDE.md release steps),
-then pick follow-ups from “Remaining”.
+Run the French manual test plan on a phone, check the GitHub Actions results, then choose the
+payment provider and production hosting (see “Blocked / needs the user”).
