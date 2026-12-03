@@ -15,3 +15,14 @@ onlyBuiltDependencies:
   - '@prisma/engines'
   - esbuild
   - prisma
+
+# Never install a second physical copy of a package in a workspace project when the root copy
+# satisfies it (two copies of React break hooks in React Native apps).
+dedupeDirectDeps: true
+
+# Expo SDK 58 is built and tested against React 19.3.0 exactly. Other tools (e.g. Prisma Studio)
+# would pull 19.3.x patches, which makes the hoisted layout nest duplicate React copies and
+# breaks hooks at runtime. One React for the whole monorepo.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0

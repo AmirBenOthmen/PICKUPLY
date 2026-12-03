@@ -1,0 +1,20 @@
+# Guest browsing: onboarding → home → restaurant → product sheet → cart.
+# Requires the API running with demo data (db:seed) and the app installed (Expo Go or dev build).
+appId: tn.pickuply.customer
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Passer'
+- assertVisible: 'Une envie aujourd’hui ?'
+- tapOn:
+    text: 'Dar El Lablabi'
+    index: 0
+- assertVisible: 'Classiques'
+- tapOn: 'Lablabi'
+- tapOn: 'Avec thon'
+- tapOn:
+    text: 'Ajouter.*'
+- assertVisible: 'Voir le panier.*'
+- tapOn: 'Voir le panier.*'
+- assertVisible: 'Votre panier'
+- assertVisible: 'Total'

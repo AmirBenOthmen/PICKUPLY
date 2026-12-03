@@ -35,6 +35,7 @@ credentials.json
 .expo/
 .expo-shared/
 web-build/
+.expo-export/
 expo-env.d.ts
 apps/*/android/
 apps/*/ios/

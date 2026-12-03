@@ -34,6 +34,8 @@ pnpm typecheck                                # builds shared packages, then tsc
 pnpm test                                     # unit tests in every package (Vitest)
 pnpm --filter @pickuply/api dev               # API with watch mode on http://localhost:3000 (docs: /docs)
 pnpm --filter @pickuply/api test:e2e          # API e2e tests on the pickuply_test database
+pnpm --filter @pickuply/customer-mobile start # Expo dev server (see apps/customer-mobile/README.md)
+pnpm --filter @pickuply/customer-mobile export:check   # full Android Metro bundle (no device)
 pnpm --filter @pickuply/api db:migrate        # also: db:generate, db:validate, db:check, db:deploy, db:seed, db:reset, db:studio
 powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database.ps1   # one-time local DB + .env
 ```
@@ -58,6 +60,10 @@ powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database
   consumed as TypeScript source by bundlers only.
 - **Validation** uses the shared Zod schemas through `ZodPipe` (nestjs-zod does not support Nest 12).
   Swagger bodies are generated from the same schemas (`ApiZodBody`).
+- **Mobile apps**: Expo SDK 58, NativeWind 4 (Tailwind 3), shared components in
+  `packages/ui-native`. React is pinned to 19.3.0 for the whole workspace (pnpm `overrides`);
+  never let a second React copy appear (tests guard it). Install Expo modules with
+  `npx expo install` from the app folder so versions match the SDK.
 - **Demo accounts** (seed): `admin@`, `owner@`, `manager@`, `staff@`, `customer@pickuply.dev`,
   password `Pickuply2026` — development only.
 - **No Docker.** Local development uses the native PostgreSQL 19 Windows service on port 5432

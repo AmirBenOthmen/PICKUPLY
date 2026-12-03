@@ -755,9 +755,14 @@ export class OrdersService {
       items: o.items.map((i) => ({
         id: i.id,
         productId: i.productId,
+        variantId: i.variantId,
         productName: i.productName,
         variantName: i.variantName,
-        extras: i.extras.map((e) => ({ name: e.name, priceDelta: e.priceDelta })),
+        extras: i.extras.map((e) => ({
+          extraId: e.extraId,
+          name: e.name,
+          priceDelta: e.priceDelta,
+        })),
         unitPrice: i.unitPrice,
         quantity: i.quantity,
         lineTotal: i.lineTotal,
