@@ -20,12 +20,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { dateTime, money } from '@/lib/format';
-import { api, ApiError } from '@pickuply/api-client';
+import { api } from '@pickuply/api-client';
 import type { Page } from '@pickuply/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Stats {
   users: number;
@@ -63,8 +64,7 @@ interface AuditEntry {
   actor: { email: string } | null;
 }
 
-const onError = (t: (k: 'common.error') => string) => (e: unknown) =>
-  toast.error(e instanceof ApiError ? e.message : t('common.error'));
+const onError = (e: unknown) => toast.error(apiErrorMessage(e));
 
 export function PlatformOverview() {
   const { t } = useTranslation();
@@ -124,7 +124,7 @@ export function PlatformRestaurants() {
       void refresh();
       toast.success(t('common.saved'));
     },
-    onError: onError(t),
+    onError,
   });
   const setPlan = useMutation({
     mutationFn: ({ id, planCode }: { id: string; planCode: string }) =>
@@ -133,7 +133,7 @@ export function PlatformRestaurants() {
       void refresh();
       toast.success(t('common.saved'));
     },
-    onError: onError(t),
+    onError,
   });
   return (
     <>
@@ -274,7 +274,7 @@ export function PlatformUsers() {
       void qc.invalidateQueries({ queryKey: ['admin', 'users'] });
       toast.success(t('common.saved'));
     },
-    onError: onError(t),
+    onError,
   });
   return (
     <>

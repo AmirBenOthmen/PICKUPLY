@@ -27,7 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { keys, useRestaurant } from '@/lib/queries';
-import { api, ApiError } from '@pickuply/api-client';
+import { api } from '@pickuply/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
@@ -35,6 +35,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Member {
   id: string;
@@ -70,7 +71,7 @@ export default function Team() {
       toast.success(t('common.saved'));
       void qc.invalidateQueries({ queryKey: keys.team(rid) });
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : t('common.error')),
+    onError: (e) => toast.error(apiErrorMessage(e)),
   });
   const invite = form.handleSubmit(async (v) => {
     try {
@@ -89,7 +90,7 @@ export default function Team() {
       form.reset();
       await qc.invalidateQueries({ queryKey: keys.team(rid) });
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : t('common.error'));
+      toast.error(apiErrorMessage(e));
     }
   });
 

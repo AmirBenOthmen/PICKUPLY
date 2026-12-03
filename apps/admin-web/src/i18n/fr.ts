@@ -48,13 +48,11 @@ const fr = {
     offline: 'Hors ligne',
   },
   auth: {
-    tooMany: 'Trop de tentatives. Patientez une minute avant de réessayer.',
     title: 'Connexion',
     subtitle: 'Gérez vos restaurants, commandes et équipes.',
     email: 'E-mail',
     password: 'Mot de passe',
     submit: 'Se connecter',
-    invalid: 'E-mail ou mot de passe incorrect.',
     noAccess: 'Ce compte n’a accès à aucun espace de gestion.',
   },
   onboarding: {

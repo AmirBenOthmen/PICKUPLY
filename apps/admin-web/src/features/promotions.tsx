@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/table';
 import { fromMinor, money, toMinor } from '@/lib/format';
 import { keys } from '@/lib/queries';
-import { api, ApiError } from '@pickuply/api-client';
+import { api } from '@pickuply/api-client';
 import { promotionSchema } from '@pickuply/validation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus } from 'lucide-react';
@@ -37,6 +37,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Promotion {
   id: string;
@@ -119,7 +120,7 @@ function PromoDialog({
       await qc.invalidateQueries({ queryKey: keys.promotions(rid) });
       onClose();
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : t('common.error'));
+      toast.error(apiErrorMessage(e));
     }
   });
   return (

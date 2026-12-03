@@ -1,3 +1,4 @@
+import { setValidationLanguage } from '@pickuply/validation';
 import i18n from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import ar from './ar';
@@ -41,6 +42,8 @@ void i18n.use(initReactI18next).init({
 });
 
 const applyDocument = (lang: string) => {
+  // Zod messages of the shared schemas follow the interface language.
+  setValidationLanguage(lang);
   document.documentElement.lang = lang;
   document.documentElement.dir = directionOf(lang);
 };

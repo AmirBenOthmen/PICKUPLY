@@ -50,13 +50,11 @@ const en: Translation = {
     offline: 'Offline',
   },
   auth: {
-    tooMany: 'Too many attempts. Please wait a minute and try again.',
     title: 'Sign in',
     subtitle: 'Manage your restaurants, orders and teams.',
     email: 'Email',
     password: 'Password',
     submit: 'Sign in',
-    invalid: 'Email or password is incorrect.',
     noAccess: 'This account has no management access.',
   },
   onboarding: {

@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 import type { z } from 'zod';
 
 export default function Onboarding() {
@@ -26,8 +27,8 @@ export default function Onboarding() {
       const r = await api<{ id: string }>('/restaurants', { method: 'POST', body: values });
       await qc.invalidateQueries({ queryKey: keys.me });
       await navigate(`/r/${r.id}/restaurant`);
-    } catch {
-      toast.error(t('common.error'));
+    } catch (e) {
+      toast.error(apiErrorMessage(e));
     }
   });
   return (
