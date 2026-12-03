@@ -68,3 +68,9 @@ desktop.ini
 
 # ── Claude Code local settings ───────────────
 .claude/settings.local.json
+
+# ── Uploaded images (local storage driver) ───
+backend/api/uploads/
+
+# Playwright
+apps/admin-web/e2e/screenshots/

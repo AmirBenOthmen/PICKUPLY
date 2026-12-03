@@ -53,13 +53,23 @@ Read this file at the start of every session. Update it at the end of every phas
     Maestro flow
   - Decisions D-034 → D-038
 
+- **Phase 5 — Admin dashboard** (`feature/admin-dashboard`, merged into `develop`)
+  - API: restaurant analytics (KPIs vs previous period, daily series, top products, branches,
+    hours), restaurant-wide order table, promotions CRUD, validated image uploads, subscription
+    view + upgrade requests, admin plan changes (21 e2e, 26 unit tests)
+  - Vite dashboard: overview, live orders, menu editor (photos, variants, option groups),
+    analytics with CSV export, promotions, team, restaurant & branches with hours, subscription,
+    platform admin (stats, approvals, plans, users, audit log); light/dark; FR/EN
+  - Tests: 6 Vitest + 11 Playwright (desktop + mobile, real API); visual review via screenshots
+    (fixed: chart animation, sidebar height, 24-hour time)
+  - Decisions D-039 → D-046
+
 ## In progress
 
-- Phase 5 — Admin dashboard (`feature/admin-dashboard`)
+- Phase 6 — Integration & QA (`feature/integration`)
 
 ## Remaining
 
-- Phase 6 — Integration & QA (`feature/integration`)
 - Phase 7 — Production prep (`chore/production`)
 
 ## Blocked / needs the user
@@ -73,4 +83,4 @@ Read this file at the start of every session. Update it at the end of every phas
 
 ## Next action
 
-Start Phase 5: create `feature/admin-dashboard` from `develop` (Vite + React + Tailwind + shadcn/ui, reuse `@pickuply/api-client`).
+Start Phase 6: create `feature/integration` from `develop` — public web tracking page, cross-app realtime checks, accessibility and performance review.

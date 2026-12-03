@@ -1,0 +1,9 @@
+{
+  "extends": "@pickuply/config/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals", "node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "vite.config.ts", "playwright.config.ts", "e2e"]
+}

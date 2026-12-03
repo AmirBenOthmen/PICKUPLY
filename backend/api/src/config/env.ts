@@ -37,6 +37,10 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
   PUBLIC_TRACKING_BASE_URL: z.url().default('http://localhost:3000/t'),
+  /** Public origin of this API, used to build URLs of uploaded images. */
+  PUBLIC_API_URL: z.url().default('http://localhost:3000'),
+  /** Directory for uploaded images (local storage driver). */
+  UPLOAD_DIR: z.string().default('uploads'),
   SERVICE_FEE: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),
   DEFAULT_LOCALE: z.enum(['fr', 'en', 'ar']).default('fr'),

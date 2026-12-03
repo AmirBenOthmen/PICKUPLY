@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 /**
  * Environment for e2e tests: a dedicated `pickuply_test` database (or TEST_DATABASE_URL),
@@ -26,5 +27,7 @@ export function testEnv(): Record<string, string> & { DATABASE_URL: string } {
     SERVICE_FEE: '0',
     LOG_LEVEL: 'error',
     PUSH_ENABLED: 'false',
+    PUBLIC_API_URL: 'http://localhost:3000',
+    UPLOAD_DIR: join(tmpdir(), 'pickuply-e2e-uploads'),
   };
 }
