@@ -23,6 +23,11 @@ async function sessionFor(email: string) {
   return session;
 }
 
+/** Access token of a demo account (cached per run). */
+export async function sessionToken(email: string): Promise<string> {
+  return (await sessionFor(email)).accessToken;
+}
+
 /** Restaurant id from its public slug (demo data). */
 export async function restaurantId(slug: string): Promise<string> {
   const res = await fetch(`${API}/v1/restaurants/${slug}`);
