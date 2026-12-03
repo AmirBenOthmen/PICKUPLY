@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -14,12 +15,16 @@ Notifications.setNotificationHandler({
     }),
 });
 
+/** Expo Go cannot receive remote push notifications (SDK 53+): use a development build. */
+export const isExpoGo = () => Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
 /**
- * Registers this device for order notifications. Requires a physical device and an EAS project
- * id (EAS_PROJECT_ID); otherwise it is skipped silently and in-app notifications still work.
+ * Registers this device for order notifications. Requires a physical device, a development or
+ * store build (not Expo Go) and an EAS project id (EAS_PROJECT_ID); otherwise it is skipped
+ * silently and in-app notifications + live tracking still work.
  */
 export async function registerForPush(): Promise<'registered' | 'denied' | 'unavailable'> {
-  if (!Device.isDevice || !EAS_PROJECT_ID) return 'unavailable';
+  if (!Device.isDevice || !EAS_PROJECT_ID || isExpoGo()) return 'unavailable';
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('orders', {
       name: 'Orders',

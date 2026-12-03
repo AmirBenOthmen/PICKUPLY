@@ -20,6 +20,8 @@ const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  /** Interface to listen on. 0.0.0.0 = reachable from phones on the same Wi-Fi in development. */
+  HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().startsWith('postgresql://'),
   JWT_ACCESS_SECRET: secret,
   /** Seconds. */
