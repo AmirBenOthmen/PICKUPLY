@@ -74,11 +74,25 @@ pnpm --filter @pickuply/api db:check
 `db:check` must report that it connected to `pickuply_dev`.
 To regenerate the password and secrets later, add `-Force` to the setup command.
 
-### 4. Generate the Prisma client
+### 4. Create the schema and demo data
 
 ```powershell
-pnpm --filter @pickuply/api db:generate
+pnpm --filter @pickuply/api db:migrate      # apply migrations (also generates the Prisma client)
+pnpm --filter @pickuply/api db:seed         # Tunisian demo restaurants, orders and accounts
 ```
+
+Demo accounts (development only), password `Pickuply2026`:
+`admin@pickuply.dev` (platform admin), `owner@pickuply.dev`, `manager@pickuply.dev`,
+`staff@pickuply.dev`, `customer@pickuply.dev`.
+
+### 5. Run the API
+
+```powershell
+pnpm --filter @pickuply/api dev
+```
+
+API on http://localhost:3000, interactive docs on http://localhost:3000/docs.
+See [docs/api](docs/api/README.md) for conventions, endpoints and realtime events.
 
 ## Commands
 
@@ -93,6 +107,7 @@ Run from the repository root:
 | `pnpm format:check` | Verify formatting                                       |
 | `pnpm typecheck`    | TypeScript check in every package                       |
 | `pnpm check`        | format:check + lint + typecheck (run before committing) |
+| `pnpm test`         | Unit tests in every package                             |
 
 Database (`pnpm --filter @pickuply/api <script>`):
 
@@ -117,4 +132,4 @@ See [CLAUDE.md](./CLAUDE.md) for the complete rules.
 
 ## Status
 
-Phase 0 — Project foundation.
+See [docs/PROGRESS.md](docs/PROGRESS.md).
