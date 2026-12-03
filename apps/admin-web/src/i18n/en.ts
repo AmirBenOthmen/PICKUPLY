@@ -16,6 +16,8 @@ const en: Translation = {
     restaurants: 'Restaurants',
     users: 'Users',
     audit: 'Audit log',
+    main: 'Main navigation',
+    openMenu: 'Open menu',
   },
   common: {
     save: 'Save',
@@ -212,6 +214,15 @@ const en: Translation = {
     to: 'To',
     branch: 'Branch',
     export: 'Export (CSV)',
+    hourTick: '{{hour}}:00',
+    csv: {
+      date: 'date',
+      orders: 'orders',
+      completed: 'completed',
+      cancelled: 'cancelled',
+      revenue: 'revenue_tnd',
+      prep: 'avg_prep_min',
+    },
   },
   subscription: {
     title: 'Subscription',

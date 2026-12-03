@@ -45,8 +45,12 @@ const ar: Translation = {
     forbidden: 'لم تعد لديك صلاحية على هذا الفرع.',
     late: 'متأخر',
     elapsed: '{{min}} د',
+    items_zero: 'لا منتجات',
     items_one: 'منتج واحد',
-    items_other: '{{count}} منتجات',
+    items_two: 'منتجان',
+    items_few: '{{count}} منتجات',
+    items_many: '{{count}} منتجًا',
+    items_other: '{{count}} منتج',
     actions: {
       accept: 'قبول',
       reject: 'رفض',

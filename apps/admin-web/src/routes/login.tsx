@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LANGUAGES, LANGUAGE_NAMES, setLanguage, useLocale } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { api, ApiError } from '@pickuply/api-client';
@@ -16,6 +17,7 @@ import { useNavigate } from 'react-router';
 
 export default function Login() {
   const { t } = useTranslation();
+  const { lang } = useLocale();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const setSession = useSession((s) => s.setSession);
@@ -54,7 +56,27 @@ export default function Login() {
         </div>
         <p className="relative text-sm opacity-60">© PICKUPLY</p>
       </div>
-      <div className="flex items-center justify-center p-6">
+      <div className="relative flex items-center justify-center p-6">
+        <div
+          role="group"
+          aria-label={t('common.language')}
+          className="absolute end-4 top-4 flex gap-1 rounded-full border bg-card p-1"
+        >
+          {LANGUAGES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={lang === l}
+              onClick={() => {
+                setLanguage(l);
+              }}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${lang === l ? 'bg-inverse text-inverse-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              {LANGUAGE_NAMES[l]}
+            </button>
+          ))}
+        </div>
         <Card className="w-full max-w-sm border-0 shadow-none sm:border sm:shadow-sm">
           <CardContent className="space-y-6 p-6">
             <div className="space-y-1">

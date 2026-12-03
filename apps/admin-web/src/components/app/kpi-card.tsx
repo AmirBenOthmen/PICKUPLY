@@ -37,7 +37,7 @@ export function KpiCard({
               good === null ? 'text-muted-foreground' : good ? 'text-success' : 'text-destructive',
             )}
           >
-            <Icon className="size-3.5" aria-hidden />
+            <Icon className="size-3.5 rtl:-scale-x-100" aria-hidden />
             {`${delta > 0 ? '+' : ''}${delta.toFixed(1)} %`}{' '}
             <span className="font-normal text-muted-foreground">{t('overview.vsPrevious')}</span>
           </p>

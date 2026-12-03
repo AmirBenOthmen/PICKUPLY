@@ -3,9 +3,10 @@ import { PageHeader } from '@/components/app/page-header';
 import { ErrorState, PageSkeleton } from '@/components/app/states';
 import { StatusBadge } from '@/components/app/status-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { daysAgo, money, shortDate, dateTime, chartsAnimate } from '@/lib/format';
+import { useChartProps } from '@/lib/charts';
+import { count, daysAgo, money, shortDate, dateTime, chartsAnimate } from '@/lib/format';
 import { useAnalytics, useLiveBranches, useRestaurant, useRestaurantOrders } from '@/lib/queries';
-import { Hourglass } from 'lucide-react';
+import { ArrowRight, Hourglass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import {
@@ -20,19 +21,6 @@ import {
   YAxis,
 } from 'recharts';
 
-const axis = {
-  stroke: 'var(--muted-foreground)',
-  fontSize: 12,
-  tickLine: false,
-  axisLine: false,
-} as const;
-const tooltipStyle = {
-  background: 'var(--popover)',
-  border: '1px solid var(--border)',
-  borderRadius: 12,
-  color: 'var(--popover-foreground)',
-};
-
 export default function Overview() {
   const { rid = '' } = useParams();
   const { t } = useTranslation();
@@ -42,6 +30,7 @@ export default function Overview() {
   const analytics = useAnalytics(rid, from, to);
   const recent = useRestaurantOrders(rid, { page: 1 });
   const live = useLiveBranches(restaurant.data?.branches.map((b) => b.id) ?? []);
+  const chart = useChartProps();
 
   if (analytics.isPending || restaurant.isPending) return <PageSkeleton />;
   if (analytics.isError || restaurant.isError)
@@ -96,7 +85,7 @@ export default function Overview() {
         />
         <KpiCard
           label={t('overview.orders')}
-          value={String(kpis.orders)}
+          value={count(kpis.orders)}
           current={kpis.orders}
           previous={previous.orders}
         />
@@ -126,7 +115,7 @@ export default function Overview() {
           </CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ left: 0, right: 8 }}>
+              <AreaChart data={chartData} margin={chart.margin}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} />
@@ -134,10 +123,10 @@ export default function Overview() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="label" {...axis} minTickGap={24} />
-                <YAxis {...axis} width={48} />
+                <XAxis dataKey="label" {...chart.xAxis} minTickGap={24} />
+                <YAxis {...chart.yAxis} width={48} />
                 <Tooltip
-                  contentStyle={tooltipStyle}
+                  contentStyle={chart.tooltipStyle}
                   formatter={(v) => [money(Number(v) * 1000, currency), t('overview.revenue')]}
                 />
                 <Area
@@ -164,7 +153,9 @@ export default function Overview() {
                     {i + 1}
                   </span>
                   <span className="flex-1 truncate font-medium">{p.name}</span>
-                  <span className="text-sm tabular-nums text-muted-foreground">× {p.quantity}</span>
+                  <span className="text-sm tabular-nums text-muted-foreground">
+                    × {count(p.quantity)}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -181,9 +172,9 @@ export default function Overview() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="label" {...axis} minTickGap={24} />
-                <YAxis {...axis} width={32} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--muted)' }} />
+                <XAxis dataKey="label" {...chart.xAxis} minTickGap={24} />
+                <YAxis {...chart.yAxis} width={32} allowDecimals={false} />
+                <Tooltip contentStyle={chart.tooltipStyle} cursor={{ fill: 'var(--muted)' }} />
                 <Bar
                   isAnimationActive={chartsAnimate()}
                   dataKey="completed"
@@ -209,7 +200,8 @@ export default function Overview() {
             <div className="flex items-center justify-between gap-3">
               <CardTitle>{t('overview.recentOrders')}</CardTitle>
               <Link to="orders" className="text-sm font-semibold text-primary-text hover:underline">
-                {t('nav.orders')} →
+                {t('nav.orders')}
+                <ArrowRight className="ms-1 inline size-4 rtl:-scale-x-100" aria-hidden />
               </Link>
             </div>
           </CardHeader>
