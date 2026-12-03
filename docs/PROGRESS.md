@@ -30,13 +30,25 @@ Read this file at the start of every session. Update it at the end of every phas
   - Tests: 24 API unit + 16 API e2e (real PostgreSQL) + 12 shared-package tests; CI runs e2e
   - Docs: `docs/api/README.md`, decisions D-013 → D-026
 
+- **Phase 3 — Customer app** (`feature/customer-mobile`, merged into `develop`)
+  - `packages/ui-native` component library (theme, typography, buttons, cards, pills, skeletons,
+    stepper, tracker, animated logo) — reused by the staff app
+  - Expo SDK 58 app: onboarding with animated logo, auth (login/register/reset), home, search
+    (filters, near me), restaurant (parallax, branches, hours, favorites), product customization,
+    server-priced cart with promo codes, idempotent checkout, live tracking (Socket.IO + QR),
+    public tracking deep link, order history with reorder and reviews, profile (loyalty, language
+    incl. Arabic RTL, theme), favorites, notification center, push registration (behind config)
+  - API additions: favorites, notification center, push devices, reorder ids
+  - Tests: 13 app tests (cart, API client refresh, components, single React); Android production
+    bundle verified with `expo export`; Maestro flows in `apps/customer-mobile/.maestro`
+  - Decisions D-027 → D-033
+
 ## In progress
 
-- Phase 3 — Customer app (`feature/customer-mobile`)
+- Phase 4 — Staff app (`feature/staff-mobile`)
 
 ## Remaining
 
-- Phase 4 — Staff app (`feature/staff-mobile`)
 - Phase 5 — Admin dashboard (`feature/admin-dashboard`)
 - Phase 6 — Integration & QA (`feature/integration`)
 - Phase 7 — Production prep (`chore/production`)
@@ -46,7 +58,10 @@ Read this file at the start of every session. Update it at the end of every phas
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended (Nest CLI, newer tooling).
 - SMTP provider for real emails (password reset, staff invitations) — see D-024.
 - Licensed food photography for the demo/real restaurants — see D-023.
+- Run the customer app on a phone (Expo Go) — see `apps/customer-mobile/README.md`; Maestro flows
+  need the Maestro CLI and a device/emulator.
+- Push notifications: create an Expo/EAS project and set `EAS_PROJECT_ID` (D-025, D-030).
 
 ## Next action
 
-Start Phase 3: create `feature/customer-mobile` from `develop`; begin with `packages/ui-native` (D-008).
+Start Phase 4: create `feature/staff-mobile` from `develop`; reuse `packages/ui-native`.

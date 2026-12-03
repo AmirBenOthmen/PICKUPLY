@@ -1,0 +1,27 @@
+# Signed-in ordering: login with the demo customer → order → live tracking screen with QR code.
+# The restaurant must be open (seeded hours) for checkout to succeed.
+appId: tn.pickuply.customer
+---
+- launchApp:
+    clearState: true
+- tapOn: "Passer"
+- tapOn: "Profil"
+- tapOn: "Se connecter"
+- tapOn: "E-mail"
+- inputText: "customer@pickuply.dev"
+- tapOn: "Mot de passe"
+- inputText: "Pickuply2026"
+- tapOn: "Se connecter"
+- tapOn: "Accueil"
+- tapOn:
+    text: "Harissa Burger Co."
+    index: 0
+- tapOn: "Burger Harissa"
+- tapOn: "À point"
+- tapOn:
+    text: "Ajouter.*"
+- tapOn: "Voir le panier.*"
+- tapOn: "Commander.*"
+- tapOn: "Commander ·.*"
+- assertVisible: "Commande envoyée"
+- assertVisible: "Présentez ce code au comptoir"
