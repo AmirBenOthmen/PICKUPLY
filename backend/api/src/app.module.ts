@@ -6,9 +6,13 @@ import { AuthCoreModule } from './common/auth/auth-core.module.js';
 import { AllExceptionsFilter } from './common/http/exception.filter.js';
 import { ConfigModule } from './config/config.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { EmployeesModule } from './modules/employees/employees.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { MeModule } from './modules/me/me.module.js';
+import { MenuModule } from './modules/menu/menu.module.js';
+import { RestaurantsModule } from './modules/restaurants/restaurants.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -23,6 +27,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HealthModule,
     AuthModule,
     MeModule,
+    CatalogModule,
+    RestaurantsModule,
+    MenuModule,
+    EmployeesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
