@@ -22,7 +22,8 @@ import { RealtimeService, rooms } from './realtime.service.js';
 
 type Ack = { ok: true; [key: string]: unknown } | { ok: false; code: string };
 interface ClientData {
-  user?: AuthUser;
+  /** Resolves once handshake authentication finished (null = anonymous). */
+  auth?: Promise<AuthUser | null>;
 }
 
 const joinBranch = z.object({ branchId: z.uuid() });
@@ -51,17 +52,28 @@ export class RealtimeGateway implements OnGatewayInit<Namespace>, OnGatewayConne
     this.realtime.attach(server);
   }
 
+  /**
+   * Authentication is async, but clients may send messages right after `connect`.
+   * The promise is stored on the socket and every handler awaits it, so no message is
+   * evaluated before the identity is known.
+   */
   async handleConnection(client: Socket): Promise<void> {
+    const data = client.data as ClientData;
+    data.auth = this.identify(client);
+    await data.auth;
+  }
+
+  private async identify(client: Socket): Promise<AuthUser | null> {
     const token: unknown = (client.handshake.auth as Record<string, unknown> | undefined)?.token;
-    if (typeof token !== 'string' || token.length === 0) return;
+    if (typeof token !== 'string' || token.length === 0) return null;
     const user = await this.auth.authenticate(token);
     if (!user) {
       client.emit('error', { code: 'UNAUTHENTICATED' });
       client.disconnect(true);
-      return;
+      return null;
     }
-    (client.data as ClientData).user = user;
     await client.join(rooms.user(user.id));
+    return user;
   }
 
   @SubscribeMessage(RealtimeEvent.JOIN_BRANCH)
@@ -69,7 +81,7 @@ export class RealtimeGateway implements OnGatewayInit<Namespace>, OnGatewayConne
     @ConnectedSocket() client: Socket,
     @MessageBody() body: unknown,
   ): Promise<Ack> {
-    const user = (client.data as ClientData).user;
+    const user = await (client.data as ClientData).auth;
     const parsed = joinBranch.safeParse(body);
     if (!user) return { ok: false, code: 'UNAUTHENTICATED' };
     if (!parsed.success) return { ok: false, code: 'VALIDATION_FAILED' };
