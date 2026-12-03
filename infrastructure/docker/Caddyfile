@@ -1,0 +1,18 @@
+# HTTPS certificates are obtained and renewed automatically by Caddy (Let's Encrypt).
+{$API_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy api:3000
+}
+
+{$ADMIN_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy admin:8080
+}
+
+# Public QR tracking links (/t/*) and app-link association files.
+{$TRACKING_DOMAIN} {
+  encode zstd gzip
+  @tracking path /t/* /t-assets/* /.well-known/* /v1/public/tracking/*
+  reverse_proxy @tracking api:3000
+  redir / https://{$ADMIN_DOMAIN}
+}

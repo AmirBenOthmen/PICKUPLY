@@ -70,10 +70,28 @@ export const envSchema = z.object({
     .transform((v) => (v === '' ? undefined : v)),
 });
 
+/** Extra rules that only apply to production deployments. */
+export const productionEnvSchema = envSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV !== 'production') return;
+  const issue = (path: string, message: string) => {
+    ctx.addIssue({ code: 'custom', path: [path], message });
+  };
+  if (!env.PUBLIC_API_URL.startsWith('https://'))
+    issue('PUBLIC_API_URL', 'Must use https:// in production');
+  if (!env.PUBLIC_TRACKING_BASE_URL.startsWith('https://'))
+    issue('PUBLIC_TRACKING_BASE_URL', 'Must use https:// in production');
+  if (env.CORS_ORIGINS.length === 0)
+    issue('CORS_ORIGINS', 'Set the dashboard origin(s) in production');
+  if (env.CORS_ORIGINS.some((o) => !o.startsWith('https://')))
+    issue('CORS_ORIGINS', 'Origins must use https:// in production');
+  if (env.JWT_ACCESS_SECRET === env.TRACKING_TOKEN_SECRET)
+    issue('TRACKING_TOKEN_SECRET', 'Must differ from JWT_ACCESS_SECRET');
+});
+
 export type Env = z.infer<typeof envSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  const result = productionEnvSchema.safeParse(source);
   if (!result.success) {
     const details = result.error.issues
       .map((i) => `  - ${i.path.join('.')}: ${i.message}`)

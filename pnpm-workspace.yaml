@@ -26,3 +26,6 @@ dedupeDirectDeps: true
 overrides:
   react: 19.3.0
   react-dom: 19.3.0
+  # Security patches within the same major version (see docs/security/review.md).
+  ws@>=8.0.0 <8.23.0: ^8.23.1
+  effect@<3.22.1: ^3.22.6
