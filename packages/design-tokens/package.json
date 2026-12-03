@@ -12,11 +12,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsx scripts/build.ts"
+    "build": "tsx scripts/build.ts",
+    "icons": "tsx scripts/icons.ts"
   },
   "devDependencies": {
     "@pickuply/config": "workspace:*",
     "@types/node": "^24.19.4",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
