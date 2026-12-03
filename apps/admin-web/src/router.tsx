@@ -4,8 +4,8 @@ import { useMe } from '@/lib/queries';
 import { useSession } from '@/lib/session';
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
-import Login from './routes/login';
 
+const Login = lazy(() => import('./routes/login'));
 const Home = lazy(() => import('./routes/home'));
 const Onboarding = lazy(() => import('./routes/onboarding'));
 const Overview = lazy(() => import('./features/overview'));
@@ -48,7 +48,14 @@ function RequireSuperAdmin() {
 }
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <Login /> },
+  {
+    path: '/login',
+    element: (
+      <Suspense fallback={null}>
+        <Login />
+      </Suspense>
+    ),
+  },
   {
     element: <RequireAuth />,
     children: [
