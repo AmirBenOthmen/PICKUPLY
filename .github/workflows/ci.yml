@@ -46,6 +46,9 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+        env:
+          # Type-aware linting across every app and package needs more than Node's default heap.
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Typecheck
         run: pnpm typecheck
