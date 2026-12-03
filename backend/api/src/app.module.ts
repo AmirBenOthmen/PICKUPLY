@@ -10,6 +10,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { EmployeesModule } from './modules/employees/employees.module.js';
+import { EngagementModule } from './modules/engagement/engagement.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { MeModule } from './modules/me/me.module.js';
@@ -47,6 +48,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     RealtimeModule,
     OrdersModule,
     AdminModule,
+    EngagementModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

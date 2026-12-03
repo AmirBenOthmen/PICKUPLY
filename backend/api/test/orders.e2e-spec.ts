@@ -348,3 +348,65 @@ describe('ordering, kitchen workflow, qr pickup and realtime (e2e)', () => {
     expect(closed.body.code).toBe('BRANCH_CLOSED');
   });
 });
+
+describe('favorites, notifications and push devices (e2e)', () => {
+  let ctx: TestContext;
+  beforeAll(async () => {
+    ctx = await createTestApp();
+  });
+  afterAll(async () => {
+    await ctx.app.close();
+  });
+
+  it('manages favorites and the notification center', async () => {
+    const owner = await userWithToken(ctx);
+    const customer = await userWithToken(ctx);
+    const r = await restaurantFixture(ctx, owner.token);
+    await ctx
+      .api()
+      .put(`/v1/me/favorites/restaurants/${r.restaurantId}`)
+      .set(auth(customer.token))
+      .expect(204);
+    await ctx
+      .api()
+      .put(`/v1/me/favorites/restaurants/${r.restaurantId}`)
+      .set(auth(customer.token))
+      .expect(204);
+    await ctx
+      .api()
+      .put(`/v1/me/favorites/products/${r.tea.id as string}`)
+      .set(auth(customer.token))
+      .expect(204);
+    const fav = await ctx.api().get('/v1/me/favorites').set(auth(customer.token)).expect(200);
+    expect(fav.body.restaurants).toHaveLength(1);
+    expect(fav.body.products).toHaveLength(1);
+    await ctx
+      .api()
+      .delete(`/v1/me/favorites/restaurants/${r.restaurantId}`)
+      .set(auth(customer.token))
+      .expect(204);
+
+    await ctx.prisma.notification.create({
+      data: { userId: customer.user.id, type: 'test', title: 'Hi', body: 'There' },
+    });
+    const n = await ctx.api().get('/v1/me/notifications').set(auth(customer.token)).expect(200);
+    expect(n.body.unread).toBe(1);
+    await ctx.api().post('/v1/me/notifications/read').set(auth(customer.token)).expect(204);
+    expect(
+      (await ctx.api().get('/v1/me/notifications').set(auth(customer.token))).body.unread,
+    ).toBe(0);
+
+    await ctx
+      .api()
+      .post('/v1/me/push-devices')
+      .set(auth(customer.token))
+      .send({ token: 'not-a-token', platform: 'ios' })
+      .expect(400);
+    await ctx
+      .api()
+      .post('/v1/me/push-devices')
+      .set(auth(customer.token))
+      .send({ token: 'ExponentPushToken[abc-123]', platform: 'ios' })
+      .expect(204);
+  });
+});
