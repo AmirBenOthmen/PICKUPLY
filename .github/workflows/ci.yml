@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Format, lint and typecheck
+    name: Format, lint, typecheck and test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -49,3 +49,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
