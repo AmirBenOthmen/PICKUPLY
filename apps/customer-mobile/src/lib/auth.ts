@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
-import { api, bindSession, type Session } from './api';
+import { api, configureApi, type Session } from './api';
+import { API_URL } from './config';
 
 const KEY = 'pickuply.session';
 
@@ -59,12 +60,15 @@ export const useAuth = create<AuthState>()((set, get) => ({
   },
 }));
 
-bindSession({
-  get: () => useAuth.getState().session,
-  set: (s) => {
-    useAuth.getState().setSession(s);
-  },
-  clear: () => {
-    void useAuth.getState().signOut();
+configureApi({
+  baseUrl: API_URL,
+  session: {
+    get: () => useAuth.getState().session,
+    set: (s) => {
+      useAuth.getState().setSession(s);
+    },
+    clear: () => {
+      void useAuth.getState().signOut();
+    },
   },
 });

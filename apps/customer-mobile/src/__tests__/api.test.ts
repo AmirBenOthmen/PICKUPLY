@@ -1,4 +1,4 @@
-import { api, ApiError, bindSession, type Session } from '../lib/api';
+import { api, ApiError, configureApi, type Session } from '../lib/api';
 
 let session: Session | null;
 const cleared = jest.fn();
@@ -10,14 +10,17 @@ describe('api client', () => {
   beforeEach(() => {
     session = { accessToken: 'old', refreshToken: 'r1' };
     cleared.mockReset();
-    bindSession({
-      get: () => session,
-      set: (s) => {
-        session = s;
-      },
-      clear: () => {
-        session = null;
-        cleared();
+    configureApi({
+      baseUrl: 'http://api.test',
+      session: {
+        get: () => session,
+        set: (s) => {
+          session = s;
+        },
+        clear: () => {
+          session = null;
+          cleared();
+        },
       },
     });
   });
