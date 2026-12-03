@@ -327,7 +327,7 @@ function ProductEditor({
                   setValue('categoryId', v);
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={t('menu.category')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

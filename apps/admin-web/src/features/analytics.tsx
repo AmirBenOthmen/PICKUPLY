@@ -130,7 +130,7 @@ export default function Analytics() {
           <div className="space-y-1">
             <Label>{t('analytics.branch')}</Label>
             <Select value={branchId} onValueChange={setBranchId}>
-              <SelectTrigger className="w-52">
+              <SelectTrigger className="w-52" aria-label={t('analytics.branch')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

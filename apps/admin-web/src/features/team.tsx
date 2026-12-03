@@ -220,7 +220,7 @@ export default function Team() {
                     form.setValue('role', v as 'MANAGER' | 'STAFF');
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t('team.role')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -239,7 +239,7 @@ export default function Team() {
                     form.setValue('branchId', v);
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t('team.branches')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
