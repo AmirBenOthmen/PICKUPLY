@@ -13,4 +13,5 @@ linkWorkspacePackages: false
 # Only packages listed here may run them.
 onlyBuiltDependencies:
   - '@prisma/engines'
+  - esbuild
   - prisma

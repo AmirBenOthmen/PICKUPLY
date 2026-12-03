@@ -11,13 +11,21 @@ Read this file at the start of every session. Update it at the end of every phas
     `infrastructure/scripts/setup-database.ps1`
   - README (Windows setup), CLAUDE.md, CI workflow (format, lint, typecheck, Prisma)
 
+- **Phase 1 — Design system** (`feature/design-system`, merged into `develop`)
+  - `@pickuply/design-tokens`: palette, light/dark semantic themes, typography, spacing, radius,
+    shadows, layout, motion, order status tones, CSS variables (`css/tokens.css`)
+  - 69 tests (WCAG AA contrast for every allowed color pair, scale consistency, CSS drift)
+  - Brand: logo mark, app icon, adaptive/monochrome icons, favicons (`assets/`)
+  - Guide: `docs/product/design-system.md` (brand, color, type, components, navigation, motion,
+    accessibility, RTL)
+  - Native components are built at the start of Phase 3 (decision D-008)
+
 ## In progress
 
-- Phase 1 — Design system (`feature/design-system`)
+- Phase 2 — Backend (`feature/backend`)
 
 ## Remaining
 
-- Phase 2 — Backend (`feature/backend`)
 - Phase 3 — Customer app (`feature/customer-mobile`)
 - Phase 4 — Staff app (`feature/staff-mobile`)
 - Phase 5 — Admin dashboard (`feature/admin-dashboard`)
@@ -30,4 +38,4 @@ Read this file at the start of every session. Update it at the end of every phas
 
 ## Next action
 
-Start Phase 1: create `feature/design-system` from `develop`.
+Start Phase 2: create `feature/backend` from `develop`.
