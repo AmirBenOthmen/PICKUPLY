@@ -5,3 +5,4 @@ export * from './typography';
 export * from './scale';
 export * from './motion';
 export * from './status';
+export * from './css';
