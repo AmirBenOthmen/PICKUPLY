@@ -4,17 +4,17 @@ appId: tn.pickuply.customer
 ---
 - launchApp:
     clearState: true
-- tapOn: "Passer"
-- assertVisible: "Une envie aujourd’hui ?"
+- tapOn: 'Passer'
+- assertVisible: 'Une envie aujourd’hui ?'
 - tapOn:
-    text: "Dar El Lablabi"
+    text: 'Dar El Lablabi'
     index: 0
-- assertVisible: "Classiques"
-- tapOn: "Lablabi"
-- tapOn: "Avec thon"
+- assertVisible: 'Classiques'
+- tapOn: 'Lablabi'
+- tapOn: 'Avec thon'
 - tapOn:
-    text: "Ajouter.*"
-- assertVisible: "Voir le panier.*"
-- tapOn: "Voir le panier.*"
-- assertVisible: "Votre panier"
-- assertVisible: "Total"
+    text: 'Ajouter.*'
+- assertVisible: 'Voir le panier.*'
+- tapOn: 'Voir le panier.*'
+- assertVisible: 'Votre panier'
+- assertVisible: 'Total'
