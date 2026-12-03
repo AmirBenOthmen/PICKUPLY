@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import helmet from 'helmet';
 import { ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
+import { requestLogger } from './common/http/request-logger.js';
 import { PickuplyIoAdapter } from './modules/realtime/socket-io.adapter.js';
 
 /** HTTP pipeline shared by main.ts and the e2e tests, so tests exercise the real setup. */
@@ -23,6 +24,7 @@ export function configureApp(app: INestApplication): void {
     res.setHeader('x-request-id', req.id);
     next();
   });
+  if (env.NODE_ENV !== 'test') app.use(requestLogger);
   app.enableCors({
     origin: env.CORS_ORIGINS.length > 0 ? env.CORS_ORIGINS : false,
     credentials: false,
