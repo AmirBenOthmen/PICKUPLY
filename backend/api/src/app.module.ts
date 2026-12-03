@@ -12,6 +12,9 @@ import { HealthModule } from './modules/health/health.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { MeModule } from './modules/me/me.module.js';
 import { MenuModule } from './modules/menu/menu.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -31,6 +34,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
     RestaurantsModule,
     MenuModule,
     EmployeesModule,
+    NotificationsModule,
+    RealtimeModule,
+    OrdersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
