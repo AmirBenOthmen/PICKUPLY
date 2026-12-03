@@ -1,5 +1,8 @@
 const en = {
   common: {
+    back: 'Back',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     retry: 'Try again',
     cancel: 'Cancel',
     confirm: 'Confirm',

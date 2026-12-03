@@ -125,7 +125,7 @@ export default function RestaurantScreen() {
       >
         <IconButton
           icon={BackIcon}
-          label="Back"
+          label={t('common.back')}
           variant="scrim"
           onPress={() => {
             router.back();
