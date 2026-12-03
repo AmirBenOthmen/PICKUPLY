@@ -7,15 +7,16 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import type { ApiErrorCode } from '@pickuply/shared-types';
 import { Prisma } from '../../generated/prisma/client.js';
 
 interface ErrorBody {
-  code: string;
+  code: ApiErrorCode;
   message: string;
   details?: unknown;
 }
 
-const STATUS_CODES: Partial<Record<number, string>> = {
+const STATUS_CODES: Partial<Record<number, ApiErrorCode>> = {
   400: 'BAD_REQUEST',
   401: 'UNAUTHENTICATED',
   403: 'FORBIDDEN',

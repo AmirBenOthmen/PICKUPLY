@@ -11,7 +11,7 @@ import { AuditService } from '../../common/audit/audit.service.js';
 import { AccessService } from '../../common/auth/access.service.js';
 import type { AuthUser } from '../../common/auth/auth-user.js';
 import { Permission } from '../../common/auth/permissions.js';
-import { AppError, notFound } from '../../common/http/app-error.js';
+import { AppError, type NotFoundEntity, notFound } from '../../common/http/app-error.js';
 import { slugify } from '../../common/util/slug.js';
 import { toHHmm, toMinutes } from '../../domain/opening-hours.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -286,7 +286,7 @@ export class RestaurantsService {
   }
 }
 
-export const assertFound = <T>(value: T | null | undefined, entity: string): T => {
+export const assertFound = <T>(value: T | null | undefined, entity: NotFoundEntity): T => {
   if (value === null || value === undefined) throw notFound(entity);
   return value;
 };
