@@ -1,0 +1,32 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuditModule } from './common/audit/audit.module.js';
+import { AuthCoreModule } from './common/auth/auth-core.module.js';
+import { AllExceptionsFilter } from './common/http/exception.filter.js';
+import { ConfigModule } from './config/config.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { MailModule } from './modules/mail/mail.module.js';
+import { MeModule } from './modules/me/me.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+
+@Module({
+  imports: [
+    ConfigModule,
+    PrismaModule,
+    AuditModule,
+    MailModule,
+    AuthCoreModule,
+    // Default rate limit: 120 requests / minute / IP. Credential routes are stricter.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    HealthModule,
+    AuthModule,
+    MeModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+  ],
+})
+export class AppModule {}
