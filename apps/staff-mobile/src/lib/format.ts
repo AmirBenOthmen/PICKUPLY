@@ -10,13 +10,18 @@ export function useFormat() {
     locale,
     money: (amount: number, currency = 'TND') => formatMoney(amount, currency, locale),
     time: (iso: string) =>
-      new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso)),
+      new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).format(new Date(iso)),
     date: (iso: string) =>
       new Intl.DateTimeFormat(locale, {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
+        hourCycle: 'h23',
       }).format(new Date(iso)),
   };
 }
