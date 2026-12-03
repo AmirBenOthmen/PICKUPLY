@@ -7,7 +7,7 @@ import {
   SubscribeMessage,
   WebSocketGateway,
 } from '@nestjs/websockets';
-import { REALTIME_NAMESPACE, RealtimeEvent } from '@pickuply/shared-types';
+import { type ApiErrorCode, REALTIME_NAMESPACE, RealtimeEvent } from '@pickuply/shared-types';
 import type { Namespace, Socket } from 'socket.io';
 import { z } from 'zod';
 import { AccessService } from '../../common/auth/access.service.js';
@@ -20,7 +20,7 @@ import { verifyTrackingToken } from '../../domain/tracking-token.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RealtimeService, rooms } from './realtime.service.js';
 
-type Ack = { ok: true; [key: string]: unknown } | { ok: false; code: string };
+type Ack = { ok: true; [key: string]: unknown } | { ok: false; code: ApiErrorCode };
 interface ClientData {
   /** Resolves once handshake authentication finished (null = anonymous). */
   auth?: Promise<AuthUser | null>;

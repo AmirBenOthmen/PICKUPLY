@@ -4,6 +4,7 @@ import { ImagePlus, Loader2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '@/lib/session';
+import { apiErrorMessage } from '@/lib/errors';
 
 /** Uploads to the API (validated server-side by magic bytes) and returns the public URL. */
 export function ImageUpload({
@@ -39,7 +40,7 @@ export function ImageUpload({
         throw new ApiError(res.status, data.code ?? 'ERROR', data.message ?? 'Upload failed');
       onChange(data.url);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('common.error'));
+      setError(apiErrorMessage(e));
     } finally {
       setBusy(false);
     }

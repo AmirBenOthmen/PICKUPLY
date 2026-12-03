@@ -1,3 +1,4 @@
+import { setValidationLanguage } from '@pickuply/validation';
 import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -33,6 +34,8 @@ void i18n.use(initReactI18next).init({
  */
 export function applyLanguage(lang: Language): boolean {
   void i18n.changeLanguage(lang);
+  // Messages of the shared Zod schemas follow the interface language.
+  setValidationLanguage(lang);
   const rtl = lang === 'ar';
   I18nManager.allowRTL(rtl);
   if (I18nManager.isRTL !== rtl) {

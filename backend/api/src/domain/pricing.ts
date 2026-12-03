@@ -1,5 +1,5 @@
 import type { CartItemInput } from '@pickuply/validation';
-import type { PromotionType } from '@pickuply/shared-types';
+import type { ApiErrorCode, PromotionType } from '@pickuply/shared-types';
 
 export interface CatalogExtra {
   id: string;
@@ -47,7 +47,7 @@ export interface PricedLine {
 
 export class PricingError extends Error {
   constructor(
-    readonly code: string,
+    readonly code: ApiErrorCode,
     message: string,
     readonly details: Record<string, unknown> = {},
   ) {

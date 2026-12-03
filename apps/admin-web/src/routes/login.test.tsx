@@ -31,7 +31,7 @@ describe('Login', () => {
     await userEvent.type(screen.getByLabelText('E-mail'), 'not-an-email');
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'x');
     await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    expect(await screen.findByText('Invalid email address')).toBeTruthy();
+    expect(await screen.findByText('Adresse e-mail invalide.')).toBeTruthy();
     expect(apiMock).not.toHaveBeenCalled();
   });
 

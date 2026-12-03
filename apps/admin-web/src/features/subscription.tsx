@@ -11,6 +11,7 @@ import { Check, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Plan {
   id: string;
@@ -42,7 +43,7 @@ export default function Subscription() {
         body: { planCode },
       }),
     onSuccess: () => toast.success(t('subscription.requested')),
-    onError: () => toast.error(t('common.error')),
+    onError: (e) => toast.error(apiErrorMessage(e)),
   });
   if (data.isPending) return <PageSkeleton />;
   if (data.isError)

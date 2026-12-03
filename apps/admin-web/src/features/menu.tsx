@@ -33,7 +33,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { fromMinor, money, toMinor } from '@/lib/format';
 import { keys, useRestaurant } from '@/lib/queries';
 import { cn } from '@/lib/utils';
-import { api, ApiError } from '@pickuply/api-client';
+import { api } from '@pickuply/api-client';
 import { productSchema } from '@pickuply/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageOff, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -42,6 +42,7 @@ import { type Control, useFieldArray, useForm, type UseFormRegister } from 'reac
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface MenuProduct {
   id: string;
@@ -248,7 +249,22 @@ function ProductEditor({
       })),
     });
     if (!payload.success) {
-      toast.error(payload.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n'));
+      // Messages come localized from @pickuply/validation; prefix them with the field label.
+      const fields: Record<string, string> = {
+        name: t('menu.name'),
+        description: t('menu.description'),
+        basePrice: t('menu.price'),
+        prepMinutes: t('menu.prepMinutes'),
+        categoryId: t('menu.category'),
+        tags: t('menu.tags'),
+        variants: t('menu.variants'),
+        extraGroups: t('menu.extraGroups'),
+      };
+      const lines = payload.error.issues.map((i) => {
+        const label = fields[String(i.path[0])];
+        return label ? `${label} : ${i.message}` : i.message;
+      });
+      toast.error([...new Set(lines)].join('\n'));
       return;
     }
     try {
@@ -260,7 +276,7 @@ function ProductEditor({
       await qc.invalidateQueries({ queryKey: keys.menu(restaurantId) });
       onClose();
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : t('common.error'));
+      toast.error(apiErrorMessage(e));
     }
   });
 
@@ -520,7 +536,7 @@ export default function Menu() {
       setNewCategory('');
       void refresh();
     },
-    onError: () => toast.error(t('common.error')),
+    onError: (e) => toast.error(apiErrorMessage(e)),
   });
   const toggle = useMutation({
     mutationFn: (p: MenuProduct) =>
@@ -537,7 +553,7 @@ export default function Menu() {
       void refresh();
       toast.success(t('common.saved'));
     },
-    onError: () => toast.error(t('common.error')),
+    onError: (e) => toast.error(apiErrorMessage(e)),
   });
 
   if (menu.isPending || restaurant.isPending) return <PageSkeleton />;

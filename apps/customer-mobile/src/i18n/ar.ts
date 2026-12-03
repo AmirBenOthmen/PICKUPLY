@@ -56,12 +56,6 @@ const ar: Translation = {
     newPassword: 'كلمة المرور الجديدة',
     resetDone: 'تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.',
     guest: 'المتابعة كضيف',
-    errors: {
-      INVALID_CREDENTIALS: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      EMAIL_TAKEN: 'يوجد حساب بهذا البريد الإلكتروني.',
-      INVALID_RESET_TOKEN: 'هذا الرمز غير صالح أو منتهي الصلاحية.',
-      ACCOUNT_SUSPENDED: 'هذا الحساب موقوف.',
-    },
   },
   tabs: { home: 'الرئيسية', search: 'بحث', orders: 'طلباتي', profile: 'حسابي' },
   home: {
@@ -213,17 +207,6 @@ const ar: Translation = {
     emptyBody: 'ستظهر تحديثات طلباتك هنا.',
   },
   tracking: { title: 'تتبع الطلب', invalid: 'رابط التتبع غير صالح.' },
-  pricingErrors: {
-    PRODUCT_UNAVAILABLE: 'أحد المنتجات لم يعد متوفرًا.',
-    VARIANT_UNAVAILABLE: 'أحد الخيارات لم يعد متوفرًا.',
-    EXTRA_UNAVAILABLE: 'إحدى الإضافات لم تعد متوفرة.',
-    PROMO_INVALID: 'هذا الرمز غير صالح.',
-    PROMO_EXPIRED: 'انتهت صلاحية هذا الرمز.',
-    PROMO_EXHAUSTED: 'هذا الرمز لم يعد متاحًا.',
-    PROMO_ALREADY_USED: 'لقد استخدمت هذا الرمز من قبل.',
-    PROMO_MIN_SUBTOTAL: 'المبلغ غير كافٍ لهذا الرمز.',
-    BRANCH_CLOSED: 'المطعم لا يستقبل الطلبات حاليًا.',
-  },
 };
 
 export default ar;

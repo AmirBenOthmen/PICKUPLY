@@ -23,6 +23,20 @@ Common error codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `*_NOT_FOUND` (4
 `ALREADY_EXISTS` / `STALE_ORDER` / `INVALID_TRANSITION` (409), `PLAN_LIMIT_*` (402),
 pricing errors such as `PRODUCT_UNAVAILABLE`, `EXTRAS_INVALID`, `PROMO_*` (422).
 
+### Error codes and translations
+
+- The complete, closed list of codes is `API_ERROR_CODES` in
+  `packages/shared-types/src/errors.ts`. `AppError` only accepts a code from that list (compile
+  error otherwise) and `error-codes.spec.ts` fails if a listed code is never produced.
+- Codes are a stable contract: never rename one; add a new code instead.
+- Every code has a French, English and Arabic message in `packages/api-client/src/errors.ts`
+  (`errorMessage(error, lang)`), used by the dashboard and both mobile apps. Unknown codes fall back
+  to the HTTP status, then to a generic message. The English `message` is never displayed.
+- `VALIDATION_FAILED` details are `{ path, code, message }` per field (`code` is Zod's issue code).
+  Clients validate with the same schemas first; their messages are localized by
+  `setValidationLanguage(lang)` from `@pickuply/validation` (custom rules use stable keys such as
+  `PHONE_INVALID`, `PERCENT_MAX`).
+
 ## Authentication
 
 | Method | Path                    | Notes                                                                      |

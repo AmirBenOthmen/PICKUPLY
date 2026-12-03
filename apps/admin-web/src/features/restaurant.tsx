@@ -24,6 +24,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 const dayName = (d: number) =>
   new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' }).format(new Date(2026, 10, 1 + d));
@@ -58,7 +59,7 @@ function ProfileCard({ r }: { r: ManagedRestaurant }) {
       toast.success(t('common.saved'));
       await qc.invalidateQueries({ queryKey: keys.restaurant(r.id) });
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : t('common.error'));
+      toast.error(apiErrorMessage(e));
     }
   });
   return (
@@ -191,9 +192,7 @@ function BranchDialog({
       toast.error(
         e instanceof ApiError && e.code === 'PLAN_LIMIT_BRANCHES'
           ? t('restaurant.planLimit')
-          : e instanceof ApiError
-            ? e.message
-            : t('common.error'),
+          : apiErrorMessage(e),
       );
     }
   });

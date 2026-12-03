@@ -60,12 +60,6 @@ const en = {
     newPassword: 'New password',
     resetDone: 'Password updated. You can sign in now.',
     guest: 'Continue as guest',
-    errors: {
-      INVALID_CREDENTIALS: 'Email or password is incorrect.',
-      EMAIL_TAKEN: 'An account already exists for this email.',
-      INVALID_RESET_TOKEN: 'This code is invalid or expired.',
-      ACCOUNT_SUSPENDED: 'This account is suspended.',
-    },
   },
   tabs: { home: 'Home', search: 'Search', orders: 'Orders', profile: 'Profile' },
   home: {
@@ -218,17 +212,6 @@ const en = {
     emptyBody: 'Order updates will appear here.',
   },
   tracking: { title: 'Order tracking', invalid: 'This tracking link is not valid.' },
-  pricingErrors: {
-    PRODUCT_UNAVAILABLE: 'An item is no longer available.',
-    VARIANT_UNAVAILABLE: 'An option is no longer available.',
-    EXTRA_UNAVAILABLE: 'An extra is no longer available.',
-    PROMO_INVALID: 'This code is not valid.',
-    PROMO_EXPIRED: 'This code has expired.',
-    PROMO_EXHAUSTED: 'This code is no longer available.',
-    PROMO_ALREADY_USED: 'You have already used this code.',
-    PROMO_MIN_SUBTOTAL: 'Your order is too small for this code.',
-    BRANCH_CLOSED: 'The restaurant is not taking orders right now.',
-  },
 };
 
 export default en;

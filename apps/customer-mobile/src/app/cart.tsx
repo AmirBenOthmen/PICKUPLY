@@ -121,7 +121,7 @@ export default function CartScreen() {
         </View>
         {quote.isError ? (
           <Text tone="danger" accessibilityLiveRegion="polite">
-            {errorMessage(t, quote.error)}
+            {errorMessage(quote.error)}
           </Text>
         ) : null}
         <Totals quote={quote} currency={restaurant.currency} />

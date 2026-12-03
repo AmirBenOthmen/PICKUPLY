@@ -5,7 +5,8 @@ import { Label } from '@/components/ui/label';
 import { LANGUAGES, LANGUAGE_NAMES, setLanguage, useLocale } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { api, ApiError } from '@pickuply/api-client';
+import { apiErrorMessage } from '@/lib/errors';
+import { api } from '@pickuply/api-client';
 import type { AuthResponse } from '@pickuply/shared-types';
 import { loginSchema, type LoginInput } from '@pickuply/validation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -34,13 +35,7 @@ export default function Login() {
       qc.clear();
       await navigate('/');
     } catch (e) {
-      setError(
-        e instanceof ApiError && e.code === 'INVALID_CREDENTIALS'
-          ? t('auth.invalid')
-          : e instanceof ApiError && e.status === 429
-            ? t('auth.tooMany')
-            : t('common.error'),
-      );
+      setError(apiErrorMessage(e));
     }
   });
 

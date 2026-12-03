@@ -29,7 +29,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { dateTime, money } from '@/lib/format';
 import { useLiveBranches, useRestaurant, useRestaurantOrders } from '@/lib/queries';
-import { api, ApiError } from '@pickuply/api-client';
+import { api } from '@pickuply/api-client';
 import {
   ORDER_STATUSES,
   ORDER_TRANSITIONS,
@@ -41,6 +41,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 function OrderDialog({ order, onClose }: { order: OrderView; onClose: () => void }) {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ function OrderDialog({ order, onClose }: { order: OrderView; onClose: () => void
       void qc.invalidateQueries({ queryKey: ['orders'] });
       onClose();
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : t('common.error')),
+    onError: (e) => toast.error(apiErrorMessage(e)),
   });
   const next = ORDER_TRANSITIONS[order.status].find((s) => s !== 'CANCELLED');
   const canCancel = ORDER_TRANSITIONS[order.status].includes('CANCELLED');

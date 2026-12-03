@@ -62,12 +62,6 @@ const fr: Translation = {
     newPassword: 'Nouveau mot de passe',
     resetDone: 'Mot de passe modifié. Vous pouvez vous connecter.',
     guest: 'Continuer sans compte',
-    errors: {
-      INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
-      EMAIL_TAKEN: 'Un compte existe déjà pour cet e-mail.',
-      INVALID_RESET_TOKEN: 'Ce code est invalide ou expiré.',
-      ACCOUNT_SUSPENDED: 'Ce compte est suspendu.',
-    },
   },
   tabs: { home: 'Accueil', search: 'Recherche', orders: 'Commandes', profile: 'Profil' },
   home: {
@@ -220,17 +214,6 @@ const fr: Translation = {
     emptyBody: 'Les mises à jour de vos commandes apparaîtront ici.',
   },
   tracking: { title: 'Suivi de commande', invalid: 'Ce lien de suivi n’est pas valide.' },
-  pricingErrors: {
-    PRODUCT_UNAVAILABLE: 'Un article n’est plus disponible.',
-    VARIANT_UNAVAILABLE: 'Une option n’est plus disponible.',
-    EXTRA_UNAVAILABLE: 'Un supplément n’est plus disponible.',
-    PROMO_INVALID: 'Ce code n’est pas valide.',
-    PROMO_EXPIRED: 'Ce code a expiré.',
-    PROMO_EXHAUSTED: 'Ce code n’est plus disponible.',
-    PROMO_ALREADY_USED: 'Vous avez déjà utilisé ce code.',
-    PROMO_MIN_SUBTOTAL: 'Montant insuffisant pour ce code.',
-    BRANCH_CLOSED: 'Le restaurant ne prend pas de commandes pour le moment.',
-  },
 };
 
 export default fr;

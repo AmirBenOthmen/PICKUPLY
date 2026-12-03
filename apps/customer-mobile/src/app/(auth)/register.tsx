@@ -42,7 +42,7 @@ export default function Register() {
       if (router.canGoBack()) router.back();
       else router.replace('/(tabs)');
     } catch (e) {
-      setError(errorMessage(t, e));
+      setError(errorMessage(e));
     }
   });
 
