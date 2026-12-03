@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { resolve } from 'node:path';
 import helmet from 'helmet';
 import { ENV } from './config/config.module.js';
+import { corsOrigin } from './config/cors.js';
 import type { Env } from './config/env.js';
 import { requestLogger } from './common/http/request-logger.js';
 import { PickuplyIoAdapter } from './modules/realtime/socket-io.adapter.js';
@@ -26,7 +27,7 @@ export function configureApp(app: INestApplication): void {
   });
   if (env.NODE_ENV !== 'test') app.use(requestLogger);
   app.enableCors({
-    origin: env.CORS_ORIGINS.length > 0 ? env.CORS_ORIGINS : false,
+    origin: corsOrigin(env),
     credentials: false,
     allowedHeaders: [
       'Authorization',
@@ -52,7 +53,7 @@ export function configureApp(app: INestApplication): void {
       dotfiles: 'deny',
     }),
   );
-  app.useWebSocketAdapter(new PickuplyIoAdapter(app, env.CORS_ORIGINS));
+  app.useWebSocketAdapter(new PickuplyIoAdapter(app, env));
   app.setGlobalPrefix('v1', {
     exclude: ['health', 't/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
   });

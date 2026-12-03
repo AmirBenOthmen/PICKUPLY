@@ -21,8 +21,11 @@ async function bootstrap(): Promise<void> {
     }),
   );
   configureApp(app);
-  await app.listen(env.PORT);
-  Logger.log(`PICKUPLY API listening on http://localhost:${env.PORT} (docs: /docs)`, 'Bootstrap');
+  await app.listen(env.PORT, env.HOST);
+  Logger.log(
+    `PICKUPLY API listening on http://${env.HOST}:${env.PORT} (docs: http://localhost:${env.PORT}/docs)`,
+    'Bootstrap',
+  );
 }
 
 await bootstrap();
