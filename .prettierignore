@@ -8,3 +8,4 @@ ios
 pnpm-lock.yaml
 **/generated/**
 packages/design-tokens/css
+packages/design-tokens/tailwind

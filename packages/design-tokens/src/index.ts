@@ -6,3 +6,4 @@ export * from './scale';
 export * from './motion';
 export * from './status';
 export * from './css';
+export * from './nativewind';
