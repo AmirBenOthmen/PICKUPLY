@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+const duration = z
+  .string()
+  .regex(/^\d+[smhd]$/, 'Expected a duration like 15m, 12h or 30d')
+  .transform((v) => {
+    const n = Number(v.slice(0, -1));
+    const unit = v.at(-1) as 's' | 'm' | 'h' | 'd';
+    return n * { s: 1, m: 60, h: 3600, d: 86400 }[unit];
+  });
+
+const secret = z
+  .string()
+  .min(32, 'Must be at least 32 characters — generate one, see .env.example')
+  .refine((v) => v !== 'CHANGE_ME', 'Placeholder value — generate a real secret');
+
+const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
+
+/** Every environment variable the API reads. The app refuses to start if one is invalid. */
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().startsWith('postgresql://'),
+  JWT_ACCESS_SECRET: secret,
+  /** Seconds. */
+  JWT_ACCESS_TTL: duration.default(900),
+  /** Seconds. */
+  REFRESH_TOKEN_TTL: duration.default(2_592_000),
+  TRACKING_TOKEN_SECRET: secret,
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  PUBLIC_TRACKING_BASE_URL: z.url().default('http://localhost:3000/t'),
+  SERVICE_FEE: z.coerce.number().int().min(0).default(0),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),
+  DEFAULT_LOCALE: z.enum(['fr', 'en', 'ar']).default('fr'),
+  DEFAULT_CURRENCY: z.string().length(3).default('TND'),
+  PUSH_ENABLED: bool.default(false),
+  EXPO_ACCESS_TOKEN: z
+    .string()
+    .optional()
+    .transform((v) => (v === '' ? undefined : v)),
+  SMTP_URL: z
+    .string()
+    .optional()
+    .transform((v) => (v === '' ? undefined : v)),
+  MAIL_FROM: z.string().default('PICKUPLY <no-reply@pickuply.local>'),
+  REDIS_URL: z
+    .string()
+    .optional()
+    .transform((v) => (v === '' ? undefined : v)),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const details = result.error.issues
+      .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment configuration:\n${details}`);
+  }
+  return result.data;
+}

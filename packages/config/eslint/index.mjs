@@ -56,6 +56,8 @@ export function pickuplyConfig({ tsconfigRootDir }) {
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
         'no-console': ['warn', { allow: ['warn', 'error'] }],
         eqeqeq: ['error', 'always'],
+        // NestJS modules are empty classes carrying a decorator.
+        '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       },
     },
     // Must stay last: turns off stylistic rules that conflict with Prettier.
