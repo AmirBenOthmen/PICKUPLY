@@ -7,6 +7,7 @@ import { AllExceptionsFilter } from './common/http/exception.filter.js';
 import { ConfigModule, ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { AnalyticsModule } from './modules/analytics/analytics.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { EmployeesModule } from './modules/employees/employees.module.js';
@@ -17,7 +18,10 @@ import { MeModule } from './modules/me/me.module.js';
 import { MenuModule } from './modules/menu/menu.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
+import { PromotionsModule } from './modules/promotions/promotions.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
+import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -49,6 +53,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
     OrdersModule,
     AdminModule,
     EngagementModule,
+    AnalyticsModule,
+    PromotionsModule,
+    SubscriptionsModule,
+    UploadsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
