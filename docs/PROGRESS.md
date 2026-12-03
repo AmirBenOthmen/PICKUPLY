@@ -74,13 +74,27 @@ Read this file at the start of every session. Update it at the end of every phas
   - Tests now: 29 API unit + 25 API e2e + 25 Playwright + 112 other unit tests
   - Decisions D-047 → D-049
 
+- **Phase 7 — Production preparation** (`chore/production`, merged into `develop`)
+  - Production config validated at startup; JSON logs + access logs without personal data
+  - SMTP email delivery (nodemailer) when `SMTP_URL` is set
+  - Reference-data seed for production (`db:seed:reference`)
+  - Docker production images (API runtime + migrate, dashboard on nginx), Compose stack with
+    Caddy (automatic HTTPS); built and smoke-tested in CI
+  - EAS build profiles + dev client for both mobile apps
+  - Backup scripts (server cron + Windows), deployment guide, security review, dependency patches
+  - CI: 4 jobs on every work branch (quality, API e2e, Playwright, production images)
+  - Decisions D-050 → D-054
+
 ## In progress
 
-- Phase 7 — Production preparation (`chore/production`)
+- Nothing. All seven phases are merged into `develop`. `main` has not been released.
 
 ## Remaining
 
-- Phase 7 — Production prep (`chore/production`)
+- Release to `main` (tag v1.0.0) — waiting for the owner's explicit request.
+- Follow-ups: Arabic dictionary for the dashboard (D-043), localized Zod field messages (D-033),
+  S3 storage driver and Redis before multi-instance scaling, online payments when a provider is
+  chosen, vendor chunk splitting for the dashboard.
 
 ## Blocked / needs the user
 
@@ -90,7 +104,9 @@ Read this file at the start of every session. Update it at the end of every phas
 - Run the customer app on a phone (Expo Go) — see `apps/customer-mobile/README.md`; Maestro flows
   need the Maestro CLI and a device/emulator.
 - Push notifications: create an Expo/EAS project and set `EAS_PROJECT_ID` (D-025, D-030).
+- Production: server, domains, SMTP provider, store accounts — see `docs/deployment/README.md`.
 
 ## Next action
 
-Start Phase 7: create `chore/production` from `develop` — production config, reference-data seed, Docker production image, deployment docs, security review, mobile build profiles.
+Ask the owner whether to release `develop` to `main` as v1.0.0 (see CLAUDE.md release steps),
+then pick follow-ups from “Remaining”.
