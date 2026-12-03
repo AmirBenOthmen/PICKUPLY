@@ -99,3 +99,69 @@ jobs:
 
       - name: End-to-end tests
         run: pnpm --filter @pickuply/api test:e2e
+
+  web-e2e:
+    name: Dashboard, tracking page and accessibility (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI-only throwaway values for an ephemeral environment.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply
+      JWT_ACCESS_SECRET: ci-access-secret-only-for-ephemeral-runs-000000
+      TRACKING_TOKEN_SECRET: ci-tracking-secret-only-for-ephemeral-runs-0000
+      CORS_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare database (migrations + demo data)
+        run: |
+          pnpm --filter @pickuply/api db:generate
+          pnpm --filter @pickuply/api db:deploy
+          pnpm --filter @pickuply/api db:seed
+
+      - name: Build and start the API
+        run: |
+          pnpm --filter @pickuply/api build
+          node backend/api/dist/main.js > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 2; done
+
+      - name: Install Chromium
+        run: pnpm --filter @pickuply/admin-web exec playwright install --with-deps chromium
+
+      - name: Playwright tests
+        run: pnpm --filter @pickuply/admin-web e2e
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: |
+            apps/admin-web/test-results
+            api.log
+          retention-days: 7
