@@ -1,14 +1,7 @@
-/** Error returned by the PICKUPLY API (`{ code, message, details }`). */
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly details?: unknown,
-  ) {
-    super(message);
-  }
-}
+import { ApiError } from './api-error';
+
+export { ApiError };
+export * from './errors';
 
 export interface Session {
   accessToken: string;
