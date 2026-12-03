@@ -2,25 +2,57 @@
   "name": "@pickuply/api",
   "version": "0.0.0",
   "private": true,
-  "description": "PICKUPLY backend API (NestJS modular monolith — scaffolded in Phase 2).",
+  "description": "PICKUPLY backend API — NestJS 12 modular monolith.",
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,api -c blue,green \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch-path=dist --enable-source-maps dist/main.js\"",
+    "start": "node --enable-source-maps dist/main.js",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "db:validate": "prisma validate",
     "db:format": "prisma format",
     "db:generate": "prisma generate",
     "db:check": "prisma migrate status",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force"
   },
   "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/platform-socket.io": "^12.6.3",
+    "@nestjs/swagger": "^12.1.3",
+    "@nestjs/throttler": "^6.8.0",
+    "@nestjs/websockets": "^12.6.3",
+    "@pickuply/shared-types": "workspace:*",
+    "@pickuply/validation": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1"
+    "@prisma/client": "7.10.1",
+    "helmet": "^8.3.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@nestjs/testing": "^12.6.3",
     "@pickuply/config": "workspace:*",
+    "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "concurrently": "^9.2.5",
     "prisma": "7.10.1",
-    "typescript": "~6.0.3"
-  }
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
 }

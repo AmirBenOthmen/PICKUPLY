@@ -114,7 +114,7 @@ $databaseUrl = "postgresql://${AppUser}:${appPassword}@${DbHost}:${Port}/${Datab
 $content = Get-Content $envExample -Raw -Encoding UTF8
 $content = $content -replace '(?m)^DATABASE_URL=.*$', "DATABASE_URL=`"$databaseUrl`""
 $content = $content -replace '(?m)^JWT_ACCESS_SECRET=.*$', "JWT_ACCESS_SECRET=$(New-Secret 48)"
-$content = $content -replace '(?m)^JWT_REFRESH_SECRET=.*$', "JWT_REFRESH_SECRET=$(New-Secret 48)"
+$content = $content -replace '(?m)^TRACKING_TOKEN_SECRET=.*$', "TRACKING_TOKEN_SECRET=$(New-Secret 48)"
 [IO.File]::WriteAllText($envFile, $content, (New-Object System.Text.UTF8Encoding $false))
 
 Write-Host ''

@@ -20,13 +20,22 @@ Read this file at the start of every session. Update it at the end of every phas
     accessibility, RTL)
   - Native components are built at the start of Phase 3 (decision D-008)
 
+- **Phase 2 — Backend** (`feature/backend`, merged into `develop`)
+  - NestJS 12 (ESM) API: auth (rotation + reuse detection), RBAC + tenant isolation, discovery,
+    restaurants/branches/hours, menus with variants/extras/branch overrides, employees,
+    orders (pricing, promotions, idempotency, state machine, QR pickup, prep-time estimate,
+    loyalty, reviews, stats), public tracking, Socket.IO realtime, notifications, platform admin
+  - Prisma schema (28 models) + migrations; Tunisian demo seed
+  - Shared packages: `@pickuply/shared-types`, `@pickuply/validation`
+  - Tests: 24 API unit + 16 API e2e (real PostgreSQL) + 12 shared-package tests; CI runs e2e
+  - Docs: `docs/api/README.md`, decisions D-013 → D-026
+
 ## In progress
 
-- Phase 2 — Backend (`feature/backend`)
+- Phase 3 — Customer app (`feature/customer-mobile`)
 
 ## Remaining
 
-- Phase 3 — Customer app (`feature/customer-mobile`)
 - Phase 4 — Staff app (`feature/staff-mobile`)
 - Phase 5 — Admin dashboard (`feature/admin-dashboard`)
 - Phase 6 — Integration & QA (`feature/integration`)
@@ -34,8 +43,10 @@ Read this file at the start of every session. Update it at the end of every phas
 
 ## Blocked / needs the user
 
-- Nothing yet.
+- Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended (Nest CLI, newer tooling).
+- SMTP provider for real emails (password reset, staff invitations) — see D-024.
+- Licensed food photography for the demo/real restaurants — see D-023.
 
 ## Next action
 
-Start Phase 2: create `feature/backend` from `develop`.
+Start Phase 3: create `feature/customer-mobile` from `develop`; begin with `packages/ui-native` (D-008).

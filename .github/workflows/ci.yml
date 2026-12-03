@@ -52,3 +52,47 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  api-e2e:
+    name: API end-to-end tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pickuply
+          POSTGRES_PASSWORD: pickuply
+          POSTGRES_DB: pickuply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pickuply"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI-only throwaway credentials for the ephemeral service container.
+      DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply
+      TEST_DATABASE_URL: postgresql://pickuply:pickuply@localhost:5432/pickuply_test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @pickuply/api db:generate
+
+      - name: Apply migrations to an empty database
+        run: pnpm --filter @pickuply/api db:deploy
+
+      - name: End-to-end tests
+        run: pnpm --filter @pickuply/api test:e2e

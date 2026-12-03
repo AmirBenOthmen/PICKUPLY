@@ -30,8 +30,11 @@ pnpm install                                  # install everything
 pnpm check                                    # format:check + lint + typecheck — run before every commit
 pnpm lint | pnpm lint:fix                     # type-aware ESLint
 pnpm format | pnpm format:check               # Prettier
-pnpm typecheck                                # tsc in every package that defines "typecheck"
-pnpm --filter @pickuply/api db:validate       # also: db:generate, db:check, db:migrate, db:deploy, db:studio
+pnpm typecheck                                # builds shared packages, then tsc in every package
+pnpm test                                     # unit tests in every package (Vitest)
+pnpm --filter @pickuply/api dev               # API with watch mode on http://localhost:3000 (docs: /docs)
+pnpm --filter @pickuply/api test:e2e          # API e2e tests on the pickuply_test database
+pnpm --filter @pickuply/api db:migrate        # also: db:generate, db:validate, db:check, db:deploy, db:seed, db:reset, db:studio
 powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database.ps1   # one-time local DB + .env
 ```
 
@@ -47,7 +50,16 @@ powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database
 - **Prisma 7.10.1** (not the 8.0 release candidates): `prisma-client` generator with output in
   `backend/api/src/generated/prisma` (git-ignored, regenerate with `db:generate`), connection URL in
   `prisma.config.ts` (not in `schema.prisma`), runtime connection through `@prisma/adapter-pg`.
-- **`backend/api` compiles to CommonJS** (NestJS). Do not use `import.meta` there.
+- **`backend/api` is ESM** (NestJS 12 is ESM-only): relative imports end in `.js`, built with
+  `tsc` (the Nest CLI requires Node ≥ 24.15; the machine has 24.4). Dev mode = `tsc --watch` +
+  `node --watch`. Tests use **Vitest** (Nest 12 default) + Supertest; e2e tests need PostgreSQL.
+- **Shared packages** `@pickuply/shared-types` and `@pickuply/validation` are compiled to `dist/`
+  (`pnpm build:packages`, run automatically after `pnpm install`). `@pickuply/design-tokens` is
+  consumed as TypeScript source by bundlers only.
+- **Validation** uses the shared Zod schemas through `ZodPipe` (nestjs-zod does not support Nest 12).
+  Swagger bodies are generated from the same schemas (`ApiZodBody`).
+- **Demo accounts** (seed): `admin@`, `owner@`, `manager@`, `staff@`, `customer@pickuply.dev`,
+  password `Pickuply2026` — development only.
 - **No Docker.** Local development uses the native PostgreSQL 19 Windows service on port 5432
   (role `pickuply`, database `pickuply_dev`). Do not add Docker files unless the user asks.
 - **Line endings:** LF everywhere via `.gitattributes`, except `*.ps1/*.cmd/*.bat` (CRLF).
