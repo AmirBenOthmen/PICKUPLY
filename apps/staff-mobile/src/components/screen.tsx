@@ -23,12 +23,13 @@ export function Screen({
 
 /** Header with a back button that mirrors in RTL. */
 export function ScreenHeader({ title, right }: { title?: string; right?: ReactNode }) {
+  const { t } = useTranslation();
   const BackIcon = I18nManager.isRTL ? ArrowRight : ArrowLeft;
   return (
     <View className="h-14 flex-row items-center justify-between px-4">
       <IconButton
         icon={BackIcon}
-        label="Back"
+        label={t('common.back')}
         onPress={() => {
           if (router.canGoBack()) router.back();
           else router.replace('/');

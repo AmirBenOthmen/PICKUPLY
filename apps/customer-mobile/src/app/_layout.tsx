@@ -80,6 +80,8 @@ function Navigator() {
           name="cart"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
+        {/* Opened from the cart modal: explicit so expo-router does not have to infer it. */}
+        <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
         <Stack.Screen name="order/[id]" options={{ gestureEnabled: true }} />
       </Stack>
     </>

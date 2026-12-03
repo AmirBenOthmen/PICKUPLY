@@ -1,6 +1,7 @@
 import { Text, useTheme } from '@pickuply/ui-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { type ComponentRef, forwardRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 export interface TextFieldProps extends TextInputProps {
@@ -14,6 +15,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   function TextField({ label, error, secure = false, ...rest }, ref) {
     const { colors } = useTheme();
     const [focused, setFocused] = useState(false);
+    const { t } = useTranslation();
     const [hidden, setHidden] = useState(secure);
     return (
       <View className="gap-1.5">
@@ -46,7 +48,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
                 setHidden(!hidden);
               }}
               accessibilityRole="button"
-              accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+              accessibilityLabel={hidden ? t('common.showPassword') : t('common.hidePassword')}
               hitSlop={10}
             >
               {hidden ? (

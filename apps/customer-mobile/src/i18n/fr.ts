@@ -2,6 +2,9 @@ import type { Translation } from './en';
 
 const fr: Translation = {
   common: {
+    back: 'Retour',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     retry: 'Réessayer',
     cancel: 'Annuler',
     continue: 'Continuer',

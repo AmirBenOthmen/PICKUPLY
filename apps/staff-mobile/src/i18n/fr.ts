@@ -2,6 +2,9 @@ import type { Translation } from './en';
 
 const fr: Translation = {
   common: {
+    back: 'Retour',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     retry: 'Réessayer',
     cancel: 'Annuler',
     confirm: 'Confirmer',
@@ -27,7 +30,7 @@ const fr: Translation = {
     empty: 'Vous n’êtes affecté à aucun point de vente. Contactez votre responsable.',
   },
   tabs: {
-    board: 'Commandes',
+    board: 'Cuisine',
     scan: 'Scanner',
     availability: 'Carte',
     stats: 'Aujourd’hui',
