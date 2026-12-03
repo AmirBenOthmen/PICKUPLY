@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { msg } from './messages.js';
 
 export const idSchema = z.uuid();
 
@@ -14,11 +15,9 @@ export const localeSchema = z.enum(['fr', 'en', 'ar']);
 export const phoneSchema = z
   .string()
   .trim()
-  .regex(/^(\+216)?[2-9]\d{7}$|^\+[1-9]\d{7,14}$/, 'Invalid phone number');
+  .regex(/^(\+216)?[2-9]\d{7}$|^\+[1-9]\d{7,14}$/, msg('PHONE_INVALID'));
 
-export const timeOfDaySchema = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm (24h)');
+export const timeOfDaySchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, msg('TIME_FORMAT'));
 
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -30,4 +29,4 @@ export const slugSchema = z
   .string()
   .min(2)
   .max(80)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Lowercase letters, numbers and dashes only');
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, msg('SLUG_FORMAT'));

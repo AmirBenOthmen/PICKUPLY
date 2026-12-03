@@ -1,5 +1,6 @@
 import { MEMBER_ROLES, RESTAURANT_STATUSES } from '@pickuply/shared-types';
 import { z } from 'zod';
+import { say } from './messages.js';
 import { emailSchema } from './auth.js';
 import { idSchema, paginationSchema, phoneSchema, slugSchema, timeOfDaySchema } from './common.js';
 
@@ -58,7 +59,7 @@ export const openingHoursSchema = z
         closesAt: timeOfDaySchema,
       })
       .refine((v) => toMinutes(v.opensAt) !== toMinutes(v.closesAt), {
-        error: 'Opening and closing times must differ',
+        error: say('SAME_OPEN_CLOSE'),
       }),
   )
   .max(21);

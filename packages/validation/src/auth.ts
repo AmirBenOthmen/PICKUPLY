@@ -1,19 +1,20 @@
 import { z } from 'zod';
+import { msg } from './messages.js';
 import { localeSchema, phoneSchema } from './common.js';
 
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email({ error: 'Invalid email address' }));
+  .pipe(z.email(msg('email')));
 
 /** 8–128 characters with at least one letter and one digit. */
 export const passwordSchema = z
   .string()
-  .min(8, 'At least 8 characters')
-  .max(128, 'At most 128 characters')
-  .regex(/[A-Za-z]/, 'Must contain a letter')
-  .regex(/\d/, 'Must contain a digit');
+  .min(8)
+  .max(128)
+  .regex(/[A-Za-z]/, msg('PASSWORD_LETTER'))
+  .regex(/\d/, msg('PASSWORD_DIGIT'));
 
 const nameSchema = z.string().trim().min(1).max(60);
 

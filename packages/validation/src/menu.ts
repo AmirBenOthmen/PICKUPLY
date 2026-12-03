@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { say } from './messages.js';
 import { idSchema, moneySchema, priceDeltaSchema } from './common.js';
 
 export const categorySchema = z.object({
@@ -34,9 +35,9 @@ export const extraGroupSchema = z
     maxSelect: z.number().int().min(1).max(20).default(1),
     extras: z.array(extraSchema).min(1).max(40),
   })
-  .refine((g) => g.minSelect <= g.maxSelect, { error: 'minSelect must be ≤ maxSelect' })
+  .refine((g) => g.minSelect <= g.maxSelect, { error: say('MIN_GT_MAX') })
   .refine((g) => g.minSelect <= g.extras.length, {
-    error: 'minSelect cannot exceed the number of extras',
+    error: say('MIN_GT_EXTRAS'),
   });
 
 export const productSchema = z
@@ -55,7 +56,7 @@ export const productSchema = z
     extraGroups: z.array(extraGroupSchema).max(10).default([]),
   })
   .refine((p) => p.variants.length === 0 || p.variants.filter((v) => v.isDefault).length <= 1, {
-    error: 'At most one default variant',
+    error: say('ONE_DEFAULT_VARIANT'),
   });
 export type ProductInput = z.infer<typeof productSchema>;
 

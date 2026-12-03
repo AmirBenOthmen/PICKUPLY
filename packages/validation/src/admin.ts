@@ -1,5 +1,6 @@
 import { PROMOTION_TYPES } from '@pickuply/shared-types';
 import { z } from 'zod';
+import { msg, say } from './messages.js';
 import { idSchema, moneySchema } from './common.js';
 
 const optionalDate = z.iso.datetime().nullable().optional();
@@ -10,7 +11,7 @@ export const promotionSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9-]{3,30}$/, 'Letters, digits and dashes (3–30)'),
+      .regex(/^[A-Z0-9-]{3,30}$/, msg('PROMO_CODE_FORMAT')),
     title: z.string().trim().min(2).max(80),
     description: z.string().trim().max(300).nullable().optional(),
     type: z.enum(PROMOTION_TYPES),
@@ -24,11 +25,11 @@ export const promotionSchema = z
     isActive: z.boolean().default(true),
   })
   .refine((p) => p.type !== 'PERCENT' || p.value <= 100, {
-    error: 'A percentage cannot exceed 100',
+    error: say('PERCENT_MAX'),
     path: ['value'],
   })
   .refine((p) => !p.startsAt || !p.endsAt || p.startsAt < p.endsAt, {
-    error: 'End must be after start',
+    error: say('END_BEFORE_START'),
     path: ['endsAt'],
   });
 export type PromotionInput = z.infer<typeof promotionSchema>;
@@ -39,9 +40,9 @@ export const analyticsQuerySchema = z
     to: z.iso.date(),
     branchId: idSchema.optional(),
   })
-  .refine((q) => q.from <= q.to, { error: '`from` must be before `to`' })
+  .refine((q) => q.from <= q.to, { error: say('RANGE_ORDER') })
   .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 <= 366, {
-    error: 'Range is limited to one year',
+    error: say('RANGE_TOO_LONG'),
   });
 export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>;
 
