@@ -2,3 +2,9 @@ packages:
   - 'apps/*'
   - 'backend/*'
   - 'packages/*'
+
+# React Native / Metro resolves modules most reliably with a flat node_modules layout.
+nodeLinker: hoisted
+
+# Workspace packages must be referenced explicitly with the workspace: protocol.
+linkWorkspacePackages: false
