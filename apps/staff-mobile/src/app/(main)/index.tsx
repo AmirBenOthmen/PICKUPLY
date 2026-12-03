@@ -187,9 +187,16 @@ export default function Board() {
                   setTab(c);
                 }}
                 accessibilityState={{ selected: tab === c }}
-                className={`flex-1 items-center rounded-sm py-2.5 ${tab === c ? 'bg-surface' : ''}`}
+                className={`flex-1 items-center rounded-sm px-1 py-2.5 ${tab === c ? 'bg-surface' : ''}`}
               >
-                <Text variant="label" tone={tab === c ? 'default' : 'secondary'}>
+                {/* One line on narrow phones: long labels (« En préparation ») shrink instead of wrapping. */}
+                <Text
+                  variant="label"
+                  tone={tab === c ? 'default' : 'secondary'}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
                   {t(`board.columns.${c}`)}
                 </Text>
                 <Text
