@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import type { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { resolve } from 'node:path';
 import helmet from 'helmet';
 import { ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
@@ -34,6 +35,21 @@ export function configureApp(app: INestApplication): void {
     ],
     exposedHeaders: ['X-Request-Id'],
   });
+  // Uploaded images: public, immutable (random names), never sniffed as HTML/script.
+  app.use(
+    '/uploads',
+    (_req: Request, res: Response, next: NextFunction) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      next();
+    },
+    express.static(resolve(env.UPLOAD_DIR), {
+      immutable: true,
+      maxAge: '365d',
+      index: false,
+      dotfiles: 'deny',
+    }),
+  );
   app.useWebSocketAdapter(new PickuplyIoAdapter(app, env.CORS_ORIGINS));
   app.setGlobalPrefix('v1', { exclude: ['health', 't/{*path}'] });
   app.enableShutdownHooks();
