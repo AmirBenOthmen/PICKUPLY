@@ -16,6 +16,7 @@
     "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@hookform/resolvers": "^5.9.2",
+    "@pickuply/api-client": "workspace:*",
     "@pickuply/design-tokens": "workspace:*",
     "@pickuply/shared-types": "workspace:*",
     "@pickuply/ui-native": "workspace:*",
