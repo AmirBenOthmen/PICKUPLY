@@ -63,7 +63,7 @@ export const usePublicConfig = () =>
 
 /**
  * Whether customers may order from the app. False while unknown, so ordering buttons never show
- * when the restaurant takes orders at the till only (D-050).
+ * when the restaurant takes orders at the till only (D-068).
  */
 export const useRemoteOrdering = () => usePublicConfig().data?.remoteOrdering === true;
 

@@ -103,6 +103,13 @@ Read this file at the start of every session. Update it at the end of every phas
 - Tests at v0.1.0: 194 unit (API 47, design tokens 71, validation 13, api-client 6, shared types 5,
   dashboard 14, customer 23, staff 15) + 25 API e2e + 51 Playwright; both Android bundles build
 - **Released:** `main` = v0.1.0 (tag `v0.1.0`)
+- `feature/counter-ordering` (D-068, owner request): counter mode by default — the cashier enters
+  and cashes in the order on the new **Till** tab of the staff app (replaces the QR scanner), the
+  customer gets the ticket number, scans the table QR (`/b/<branchId>`, printable poster from the
+  dashboard branch card) and types the number to follow the order on the web tracking page. App
+  ordering behind `REMOTE_ORDERING_ENABLED` (off): the customer app becomes a menu. Migration
+  `counter_orders` (`Order.channel`, `cashierId`, nullable `customerId`). Tests: +7 API e2e,
+  +2 validation, +5 staff
 
 ## In progress
 
@@ -115,6 +122,10 @@ Read this file at the start of every session. Update it at the end of every phas
   (reference data is French only), Maestro flows on a development build.
 
 ## Blocked / needs the user
+
+- Counter mode: print the table posters (dashboard → Restaurant → branch → "QR code des tables")
+  once `PUBLIC_API_URL` points to the final public address; ticket printing (thermal printer) is
+  not implemented — the till shows the number on screen.
 
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
 - Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun

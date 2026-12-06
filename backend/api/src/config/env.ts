@@ -46,7 +46,7 @@ export const envSchema = z.object({
   SERVICE_FEE: z.coerce.number().int().min(0).default(0),
   /**
    * Remote ordering from the customer app. Off by default: customers order and pay at the till
-   * and follow their order from the table QR code (D-050).
+   * and follow their order from the table QR code (D-068).
    */
   REMOTE_ORDERING_ENABLED: bool.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),

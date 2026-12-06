@@ -1,5 +1,5 @@
 # Signed-in ordering: login with the demo customer → order → live tracking screen with QR code.
-# Remote ordering only: start the API with REMOTE_ORDERING_ENABLED=true (off by default, D-050).
+# Remote ordering only: start the API with REMOTE_ORDERING_ENABLED=true (off by default, D-068).
 # The restaurant must be open (seeded hours) for checkout to succeed.
 appId: tn.pickuply.customer
 ---

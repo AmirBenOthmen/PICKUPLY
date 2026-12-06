@@ -113,7 +113,7 @@ describe('admin schemas', () => {
   });
 });
 
-describe('counter ordering (D-050)', () => {
+describe('counter ordering (D-068)', () => {
   it('normalizes the ticket number typed by the customer', () => {
     expect(orderNumberSchema.parse('42')).toBe('042');
     expect(orderNumberSchema.parse(' #007 ')).toBe('007');

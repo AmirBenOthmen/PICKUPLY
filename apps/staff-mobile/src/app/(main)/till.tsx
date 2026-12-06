@@ -30,7 +30,7 @@ import {
 } from '../../lib/till';
 
 /**
- * Till (D-050): the cashier enters the walk-in customer's order, takes the cash payment and
+ * Till (D-068): the cashier enters the walk-in customer's order, takes the cash payment and
  * gives the ticket number. The order goes straight to the kitchen board.
  */
 export default function Till() {

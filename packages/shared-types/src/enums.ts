@@ -51,7 +51,7 @@ export const RestaurantStatus = {
 export type RestaurantStatus = (typeof RestaurantStatus)[keyof typeof RestaurantStatus];
 export const RESTAURANT_STATUSES = values('PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED');
 
-/** Where an order was placed: the customer app (remote) or the till (counter, D-050). */
+/** Where an order was placed: the customer app (remote) or the till (counter, D-068). */
 export const OrderChannel = { APP: 'APP', COUNTER: 'COUNTER' } as const;
 export type OrderChannel = (typeof OrderChannel)[keyof typeof OrderChannel];
 export const ORDER_CHANNELS = values('APP', 'COUNTER');

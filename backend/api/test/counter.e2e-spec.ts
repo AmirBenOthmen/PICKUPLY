@@ -7,7 +7,7 @@ import {
   userWithToken,
 } from './helpers.js';
 
-/** Counter mode (D-050): order and pay at the till, follow the order from the table QR code. */
+/** Counter mode (D-068): order and pay at the till, follow the order from the table QR code. */
 describe('counter ordering and table QR tracking (e2e)', () => {
   let ctx: TestContext;
   let owner: Awaited<ReturnType<typeof userWithToken>>;

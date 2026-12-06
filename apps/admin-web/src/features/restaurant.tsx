@@ -20,7 +20,7 @@ import { api, ApiError } from '@pickuply/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 
 const apiOrigin = (import.meta.env as Record<string, string | undefined>).VITE_API_URL;
-/** Printable poster with the table QR code, served by the API (D-050). */
+/** Printable poster with the table QR code, served by the API (D-068). */
 const posterUrl = (branchId: string) =>
   `${apiOrigin ?? window.location.origin}/b/${branchId}/poster`;
 import { Clock, MapPin, Pencil, Plus, QrCode, Trash2 } from 'lucide-react';

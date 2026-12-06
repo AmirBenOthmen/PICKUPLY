@@ -1,7 +1,7 @@
 import type { MenuProduct } from '@pickuply/shared-types';
 
 /**
- * Till cart (D-050). Prices shown here are only a preview: the order total is always computed by
+ * Till cart (D-068). Prices shown here are only a preview: the order total is always computed by
  * the server (quote, then counter order).
  */
 export interface TillLine {

@@ -200,7 +200,7 @@ export class OrdersService {
   /**
    * A cashier enters the order of a walk-in customer and takes the payment. The order is paid
    * and goes straight to the kitchen (CONFIRMED); the customer gets a ticket with its number
-   * and follows it from the table QR code (D-050).
+   * and follows it from the table QR code (D-068).
    */
   async createCounter(
     user: AuthUser,

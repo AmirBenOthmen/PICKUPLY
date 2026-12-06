@@ -301,7 +301,7 @@ export interface TrackingView {
   pickupInstructions: string;
 }
 
-/** Public, per-branch lookup behind the table QR code (D-050). */
+/** Public, per-branch lookup behind the table QR code (D-068). */
 export interface BranchPublicInfo {
   id: string;
   name: string;
@@ -310,7 +310,7 @@ export interface BranchPublicInfo {
 
 /** Client feature switches published by the API. */
 export interface PublicConfig {
-  /** False when customers order at the till instead of from the app (D-050). */
+  /** False when customers order at the till instead of from the app (D-068). */
   remoteOrdering: boolean;
 }
 

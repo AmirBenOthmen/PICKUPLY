@@ -72,7 +72,7 @@ export class TrackingPageController {
 
   /**
    * Table QR code: the customer types the number printed on the ticket and is redirected to the
-   * tracking page of today's order with that number at this branch (D-050).
+   * tracking page of today's order with that number at this branch (D-068).
    */
   @Get('b/:bid')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })

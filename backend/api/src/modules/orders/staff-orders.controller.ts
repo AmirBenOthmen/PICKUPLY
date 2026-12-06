@@ -38,7 +38,7 @@ export class StaffOrdersController {
     return this.orders.listForBranch(user, bid, query);
   }
 
-  /** Till: the cashier enters a walk-in order, takes the payment and prints the ticket (D-050). */
+  /** Till: the cashier enters a walk-in order, takes the payment and prints the ticket (D-068). */
   @Post('branches/:bid/orders')
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @ApiHeader({
