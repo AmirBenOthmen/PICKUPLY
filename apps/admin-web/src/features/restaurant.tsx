@@ -18,7 +18,12 @@ import { intlLocale } from '@/i18n';
 import { type Branch, keys, type ManagedRestaurant, useRestaurant } from '@/lib/queries';
 import { api, ApiError } from '@pickuply/api-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { Clock, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+
+const apiOrigin = (import.meta.env as Record<string, string | undefined>).VITE_API_URL;
+/** Printable poster with the table QR code, served by the API (D-068). */
+const posterUrl = (branchId: string) =>
+  `${apiOrigin ?? window.location.origin}/b/${branchId}/poster`;
+import { Clock, MapPin, Pencil, Plus, QrCode, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -400,6 +405,12 @@ export default function Restaurant() {
                     {b.acceptingOrders ? t('restaurant.accepting') : '—'} · {b.openingHours.length}{' '}
                     {t('restaurant.hours').toLowerCase()}
                   </p>
+                  <Button asChild variant="outline" size="sm" className="mt-3">
+                    <a href={posterUrl(b.id)} target="_blank" rel="noopener noreferrer">
+                      <QrCode className="size-4" aria-hidden />
+                      {t('restaurant.tableQr')}
+                    </a>
+                  </Button>
                 </div>
                 {r.myRole !== 'STAFF' ? (
                   <Button

@@ -9,7 +9,7 @@ import { ErrorState, Screen, ScreenHeader } from '../../components/screen';
 import { useCart } from '../../lib/cart';
 import { errorMessage } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
-import { useCancelOrder, useOrder, useReview } from '../../lib/queries';
+import { useCancelOrder, useOrder, useRemoteOrdering, useReview } from '../../lib/queries';
 import { useLiveOrder } from '../../lib/realtime';
 
 function Review({ orderId }: { orderId: string }) {
@@ -74,6 +74,7 @@ export default function OrderScreen() {
   const live = useLiveOrder({ orderId: id, trackingToken: order.data?.tracking?.token ?? null });
   const cancel = useCancelOrder();
   const cart = useCart();
+  const remoteOrdering = useRemoteOrdering();
 
   if (order.isPending)
     return (
@@ -222,7 +223,7 @@ export default function OrderScreen() {
             }}
           />
         ) : null}
-        {['COMPLETED', 'CANCELLED'].includes(o.status) ? (
+        {remoteOrdering && ['COMPLETED', 'CANCELLED'].includes(o.status) ? (
           <Button
             label={t('order.reorder')}
             icon={RotateCcw}

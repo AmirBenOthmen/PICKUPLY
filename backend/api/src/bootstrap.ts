@@ -55,7 +55,7 @@ export function configureApp(app: INestApplication): void {
   );
   app.useWebSocketAdapter(new PickuplyIoAdapter(app, env));
   app.setGlobalPrefix('v1', {
-    exclude: ['health', 't/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
+    exclude: ['health', 't/{*path}', 'b/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
   });
   app.enableShutdownHooks();
 

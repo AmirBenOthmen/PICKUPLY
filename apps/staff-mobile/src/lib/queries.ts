@@ -1,11 +1,14 @@
 import {
   ACTIVE_ORDER_STATUSES,
+  type Menu,
   type OrderStatus,
   type OrderView,
   type Page,
+  type Quote,
 } from '@pickuply/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from './api';
+import { toOrderItems, type TillLine } from './till';
 
 export interface StaffBranch {
   id: string;
@@ -44,6 +47,9 @@ export const keys = {
   order: (id: string) => ['staff', 'order', id] as const,
   stats: (branchId: string) => ['staff', 'stats', branchId] as const,
   menu: (restaurantId: string) => ['staff', 'menu', restaurantId] as const,
+  tillMenu: (branchId: string) => ['staff', 'till-menu', branchId] as const,
+  quote: (branchId: string, lines: TillLine[]) =>
+    ['staff', 'quote', branchId, toOrderItems(lines)] as const,
 };
 
 export const useMyBranches = () =>
@@ -109,18 +115,6 @@ export function useTransition(branchId: string) {
   });
 }
 
-export function usePickup(branchId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (token: string) =>
-      api<OrderView>(`/staff/branches/${branchId}/pickups`, { method: 'POST', body: { token } }),
-    onSettled: () => {
-      void qc.invalidateQueries({ queryKey: keys.board(branchId) });
-      void qc.invalidateQueries({ queryKey: keys.stats(branchId) });
-    },
-  });
-}
-
 export function useBranchAvailability(branchId: string, restaurantId: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -130,6 +124,45 @@ export function useBranchAvailability(branchId: string, restaurantId: string) {
         body: { isAvailable },
       }),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.menu(restaurantId) }),
+  });
+}
+
+/** Branch menu as customers see it: branch prices, sold-out items, variants and extras. */
+export const useTillMenu = (restaurantId: string, branchId: string) =>
+  useQuery({
+    queryKey: keys.tillMenu(branchId),
+    queryFn: () => api<Menu>(`/restaurants/${restaurantId}/menu`, { query: { branchId } }),
+    enabled: Boolean(restaurantId && branchId),
+    refetchInterval: 60_000,
+  });
+
+/** Server-side price of the till cart (the only total ever shown on the cash-in button). */
+export const useTillQuote = (branchId: string, lines: TillLine[]) =>
+  useQuery({
+    queryKey: keys.quote(branchId, lines),
+    queryFn: () =>
+      api<Quote>('/orders/quote', {
+        method: 'POST',
+        body: { branchId, items: toOrderItems(lines) },
+      }),
+    enabled: lines.length > 0,
+    placeholderData: (previous) => previous,
+  });
+
+/** Cash-in: creates the paid counter order; it appears on the kitchen board at once. */
+export function useCounterOrder(branchId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lines, saleKey }: { lines: TillLine[]; saleKey: string }) =>
+      api<OrderView>(`/staff/branches/${branchId}/orders`, {
+        method: 'POST',
+        body: { items: toOrderItems(lines) },
+        headers: { 'Idempotency-Key': saleKey },
+      }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.board(branchId) });
+      void qc.invalidateQueries({ queryKey: keys.stats(branchId) });
+    },
   });
 }
 

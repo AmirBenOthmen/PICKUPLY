@@ -5,7 +5,7 @@ import type { Namespace } from 'socket.io';
 export interface RealtimeOrder {
   id: string;
   branchId: string;
-  customerId: string;
+  customerId: string | null;
   number: string;
   status: OrderRealtimePayload['status'];
   estimatedReadyAt: Date | null;
@@ -48,7 +48,11 @@ export class RealtimeService {
 
   orderUpdated(order: RealtimeOrder): void {
     this.server
-      ?.to([rooms.branch(order.branchId), rooms.order(order.id), rooms.user(order.customerId)])
+      ?.to([
+        rooms.branch(order.branchId),
+        rooms.order(order.id),
+        ...(order.customerId ? [rooms.user(order.customerId)] : []),
+      ])
       .emit(RealtimeEvent.ORDER_UPDATED, RealtimeService.payload(order));
   }
 }

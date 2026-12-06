@@ -1,4 +1,6 @@
-# Guest browsing: onboarding → home → restaurant → product sheet → cart.
+# Guest browsing: onboarding → home → restaurant → product sheet.
+# Default counter mode (REMOTE_ORDERING_ENABLED=false, D-068): the product sheet invites the
+# customer to order at the till instead of offering "Add to cart".
 # Requires the API running with demo data (db:seed) and the app installed (Expo Go or dev build).
 appId: tn.pickuply.customer
 ---
@@ -12,9 +14,6 @@ appId: tn.pickuply.customer
 - assertVisible: 'Classiques'
 - tapOn: 'Lablabi'
 - tapOn: 'Avec thon'
-- tapOn:
+- assertVisible: 'Commandez et payez à la caisse'
+- assertNotVisible:
     text: 'Ajouter.*'
-- assertVisible: 'Voir le panier.*'
-- tapOn: 'Voir le panier.*'
-- assertVisible: 'Votre panier'
-- assertVisible: 'Total'

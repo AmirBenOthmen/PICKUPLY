@@ -67,6 +67,8 @@ export const API_ERROR_CODES = [
   'ALREADY_PICKED_UP',
   'ALREADY_REVIEWED',
   'INVALID_TRACKING_TOKEN',
+  'REMOTE_ORDERING_DISABLED',
+  'ORDER_NUMBER_NOT_FOUND',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

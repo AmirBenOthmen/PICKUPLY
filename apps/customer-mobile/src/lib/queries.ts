@@ -11,6 +11,7 @@ import type {
   RestaurantDetail,
   RestaurantSummary,
   TrackingView,
+  PublicConfig,
 } from '@pickuply/shared-types';
 import type { CreateOrderInput, QuoteOrderInput } from '@pickuply/validation';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -51,6 +52,20 @@ export const useSearch = (params: SearchParams) =>
       }),
     placeholderData: keepPreviousData,
   });
+
+/** Server feature switches; refreshed when the app comes back to the foreground. */
+export const usePublicConfig = () =>
+  useQuery({
+    queryKey: ['public-config'],
+    queryFn: () => api<PublicConfig>('/public/config'),
+    staleTime: 5 * 60_000,
+  });
+
+/**
+ * Whether customers may order from the app. False while unknown, so ordering buttons never show
+ * when the restaurant takes orders at the till only (D-068).
+ */
+export const useRemoteOrdering = () => usePublicConfig().data?.remoteOrdering === true;
 
 export const useRestaurant = (idOrSlug: string) =>
   useQuery({

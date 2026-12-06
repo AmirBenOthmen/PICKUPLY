@@ -114,6 +114,11 @@ const en = {
     replace: 'Start new cart',
     added: 'Added to cart',
   },
+  counter: {
+    title: 'Order at the till',
+    body: 'Order and pay at the till. You get a ticket with your order number: scan the QR code on your table and type that number to follow your order.',
+    orderAtTill: 'Order and pay at the till',
+  },
   cart: {
     title: 'Your cart',
     view: 'View cart · {{count}}',

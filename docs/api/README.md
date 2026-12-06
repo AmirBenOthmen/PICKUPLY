@@ -142,6 +142,30 @@ PENDING ──► CONFIRMED ──► PREPARING ──► READY ──► COMPLE
   branch, and that the order is `READY`, then completes it atomically. A second scan returns
   `409 ALREADY_PICKED_UP`.
 
+## Counter ordering and table QR (default mode, D-068)
+
+`REMOTE_ORDERING_ENABLED` (default `false`) chooses how customers order:
+
+- **`false` — counter mode.** The customer orders and pays at the till; `POST /orders` answers
+  `403 REMOTE_ORDERING_DISABLED` and the customer app only shows the menu.
+- **`true`** — customers can also order remotely from the app (flow above).
+
+| Method | Path                                   | Notes                                                                                                              |
+| ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/staff/branches/:bid/orders`          | Till sale (`ORDER_MANAGE`): items only, server pricing, paid, created `CONFIRMED`, no customer. `Idempotency-Key`. |
+| GET    | `/public/config`                       | `{ remoteOrdering }` for the apps                                                                                  |
+| GET    | `/public/branches/:bid`                | Branch and restaurant names for the table page                                                                     |
+| GET    | `/public/branches/:bid/orders/:number` | Ticket number → tracking token of **today's** order at this branch (rate limited, 30/min)                          |
+| GET    | `/b/:bid` (no `/v1`)                   | Table QR page: form for the ticket number, redirects (303) to `/t/<token>?b=<bid>`; works without JavaScript       |
+| GET    | `/b/:bid/poster` (no `/v1`)            | Printable poster with the table QR code pointing to `PUBLIC_API_URL/b/<bid>`                                       |
+
+- Order numbers restart every day per branch (`001`, `002`…); the lookup only matches orders created
+  today in the branch time zone, so yesterday's `#042` never answers for today's.
+- The number is short and guessable on purpose (owner decision): the tracking page shows no personal
+  data, only the status, the number and the branch.
+- Counter orders have `channel: "COUNTER"`, `customer: null` and `cashierId` set; they get no push
+  notifications and no loyalty points. The kitchen board shows them as "Counter".
+
 ## Realtime (Socket.IO)
 
 Namespace **`/realtime`**. Handshake: `auth: { token: <accessToken> }` (optional).

@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { ACTIVE_ORDER_STATUSES, canTransition, type OrderStatus } from '@pickuply/shared-types';
 import type {
+  CounterOrderInput,
   CreateOrderInput,
   OrderListQuery,
   OrderTransitionInput,
@@ -60,6 +61,26 @@ type Audience = 'customer' | 'staff';
 const pricingFailure = (e: PricingError) =>
   new AppError(e.code, e.message, HttpStatus.UNPROCESSABLE_ENTITY, e.details);
 
+/** Snapshot of priced cart lines (names and prices are frozen at order time). */
+const orderLines = (lines: ReturnType<typeof priceCart>['lines']) =>
+  lines.map((l) => ({
+    productId: l.productId,
+    variantId: l.variantId,
+    productName: l.productName,
+    variantName: l.variantName,
+    unitPrice: l.unitPrice,
+    quantity: l.quantity,
+    lineTotal: l.lineTotal,
+    notes: l.notes,
+    extras: {
+      create: l.extras.map((e) => ({
+        extraId: e.extraId,
+        name: e.name,
+        priceDelta: e.priceDelta,
+      })),
+    },
+  }));
+
 @Injectable()
 export class OrdersService {
   constructor(
@@ -86,6 +107,13 @@ export class OrdersService {
     idempotencyKey: string | undefined,
     now = new Date(),
   ) {
+    if (!this.env.REMOTE_ORDERING_ENABLED) {
+      throw new AppError(
+        'REMOTE_ORDERING_DISABLED',
+        'Ordering from the app is not available: please order at the counter',
+        HttpStatus.FORBIDDEN,
+      );
+    }
     if (idempotencyKey) {
       const existing = await this.prisma.order.findUnique({
         where: { customerId_idempotencyKey: { customerId: user.id, idempotencyKey } },
@@ -100,13 +128,7 @@ export class OrdersService {
     let order: FullOrder;
     try {
       order = await this.prisma.$transaction(async (tx) => {
-        const day = localDay(now, branch.timezone);
-        const [seq] = await tx.$queryRaw<{ orderSequence: number }[]>`
-          UPDATE "RestaurantBranch"
-          SET "orderSequence" = CASE WHEN "orderSequenceDay" = ${day} THEN "orderSequence" + 1 ELSE 1 END,
-              "orderSequenceDay" = ${day}
-          WHERE id = ${branch.id}::uuid
-          RETURNING "orderSequence"`;
+        const number = await this.nextOrderNumber(tx, branch, now);
 
         if (priced.promotionId) {
           // Atomic guard against exceeding the usage limit under concurrency.
@@ -119,7 +141,7 @@ export class OrdersService {
 
         const created = await tx.order.create({
           data: {
-            number: String(seq?.orderSequence ?? 1).padStart(3, '0'),
+            number,
             customerId: user.id,
             restaurantId: branch.restaurantId,
             branchId: branch.id,
@@ -135,25 +157,7 @@ export class OrdersService {
             trackingId: createTrackingId(),
             estimatedPrepMinutes: priced.estimate.minutes,
             estimatedReadyAt: new Date(now.getTime() + priced.estimate.minutes * 60_000),
-            items: {
-              create: priced.lines.map((l) => ({
-                productId: l.productId,
-                variantId: l.variantId,
-                productName: l.productName,
-                variantName: l.variantName,
-                unitPrice: l.unitPrice,
-                quantity: l.quantity,
-                lineTotal: l.lineTotal,
-                notes: l.notes,
-                extras: {
-                  create: l.extras.map((e) => ({
-                    extraId: e.extraId,
-                    name: e.name,
-                    priceDelta: e.priceDelta,
-                  })),
-                },
-              })),
-            },
+            items: { create: orderLines(priced.lines) },
             statusHistory: {
               create: { toStatus: 'PENDING', actorType: 'CUSTOMER', changedById: user.id },
             },
@@ -189,6 +193,148 @@ export class OrdersService {
 
     this.realtime.orderCreated(order);
     return this.view(order, 'customer');
+  }
+
+  // ───────────────────────────── Counter (till) ─────────────────────────────
+
+  /**
+   * A cashier enters the order of a walk-in customer and takes the payment. The order is paid
+   * and goes straight to the kitchen (CONFIRMED); the customer gets a ticket with its number
+   * and follows it from the table QR code (D-068).
+   */
+  async createCounter(
+    user: AuthUser,
+    branchId: string,
+    input: CounterOrderInput,
+    idempotencyKey: string | undefined,
+    now = new Date(),
+  ) {
+    const access = await this.access.forBranch(user, branchId, Permission.ORDER_MANAGE);
+    if (idempotencyKey) {
+      const existing = await this.prisma.order.findUnique({
+        where: { cashierId_idempotencyKey: { cashierId: user.id, idempotencyKey } },
+        include: orderInclude,
+      });
+      if (existing) return this.view(existing, 'staff');
+    }
+
+    const branch = await this.orderableBranch(branchId, now, false);
+    const priced = await this.price(branch, null, { branchId, items: input.items }, now);
+
+    let order: FullOrder;
+    try {
+      order = await this.prisma.$transaction(async (tx) =>
+        tx.order.create({
+          data: {
+            number: await this.nextOrderNumber(tx, branch, now),
+            channel: 'COUNTER',
+            cashierId: user.id,
+            restaurantId: branch.restaurantId,
+            branchId: branch.id,
+            status: 'CONFIRMED',
+            confirmedAt: now,
+            currency: branch.restaurant.currency,
+            subtotal: priced.subtotal,
+            discountTotal: 0,
+            serviceFee: priced.serviceFee,
+            total: priced.total,
+            paymentMethod: 'CASH_ON_PICKUP',
+            notes: input.notes ?? null,
+            idempotencyKey: idempotencyKey ?? null,
+            trackingId: createTrackingId(),
+            estimatedPrepMinutes: priced.estimate.minutes,
+            estimatedReadyAt: new Date(now.getTime() + priced.estimate.minutes * 60_000),
+            items: { create: orderLines(priced.lines) },
+            statusHistory: {
+              create: {
+                toStatus: 'CONFIRMED',
+                actorType: 'STAFF',
+                changedById: user.id,
+                reason: 'Paid at the counter',
+              },
+            },
+            payments: {
+              create: {
+                method: 'CASH_ON_PICKUP',
+                provider: 'counter',
+                status: 'PAID',
+                paidAt: now,
+                amount: priced.total,
+                currency: branch.restaurant.currency,
+              },
+            },
+          },
+          include: orderInclude,
+        }),
+      );
+    } catch (error) {
+      if (
+        idempotencyKey &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const existing = await this.prisma.order.findUnique({
+          where: { cashierId_idempotencyKey: { cashierId: user.id, idempotencyKey } },
+          include: orderInclude,
+        });
+        if (existing) return this.view(existing, 'staff');
+      }
+      throw error;
+    }
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'order.counter',
+      entityType: 'Order',
+      entityId: order.id,
+      restaurantId: access.restaurantId,
+      metadata: { number: order.number, total: order.total },
+    });
+    this.realtime.orderCreated(order);
+    return this.view(order, 'staff');
+  }
+
+  /** Public data shown on the table QR page: branch and restaurant names only. */
+  async branchPublic(branchId: string) {
+    const branch = await this.prisma.restaurantBranch.findFirst({
+      where: { id: branchId, deletedAt: null, restaurant: { status: 'ACTIVE', deletedAt: null } },
+      select: {
+        id: true,
+        name: true,
+        timezone: true,
+        restaurant: { select: { name: true, logoUrl: true } },
+      },
+    });
+    if (!branch) throw notFound('Branch');
+    return branch;
+  }
+
+  /**
+   * Table QR lookup: today's order with this ticket number at this branch. Numbers restart every
+   * day, so only orders created today (branch local time) match. Returns the tracking token.
+   */
+  async trackingByNumber(branchId: string, number: string, now = new Date()) {
+    const branch = await this.branchPublic(branchId);
+    const day = localDay(now, branch.timezone);
+    const [row] = await this.prisma.$queryRaw<{ trackingId: string }[]>`
+      SELECT "trackingId" FROM "Order"
+      WHERE "branchId" = ${branchId}::uuid AND number = ${number}
+        AND "trackingRevokedAt" IS NULL
+        AND ("createdAt" AT TIME ZONE ${branch.timezone})::date = ${day}::date
+      ORDER BY "createdAt" DESC LIMIT 1`;
+    if (!row) {
+      throw new AppError(
+        'ORDER_NUMBER_NOT_FOUND',
+        `No order #${number} today at ${branch.name}`,
+        HttpStatus.NOT_FOUND,
+        { number },
+      );
+    }
+    return this.trackingUrl(row.trackingId);
+  }
+
+  publicConfig() {
+    return { remoteOrdering: this.env.REMOTE_ORDERING_ENABLED };
   }
 
   async listMine(user: AuthUser, query: OrderListQuery) {
@@ -302,6 +448,7 @@ export class OrdersService {
     const order = await this.byTrackingToken(token);
     return {
       number: order.number,
+      channel: order.channel,
       status: order.status,
       version: order.version,
       createdAt: order.createdAt,
@@ -525,6 +672,22 @@ export class OrdersService {
 
   // ───────────────────────────── Internals ─────────────────────────────
 
+  /** Next short order number of the branch for its local day ("001", "002"…), race-free. */
+  private async nextOrderNumber(
+    tx: Prisma.TransactionClient,
+    branch: { id: string; timezone: string },
+    now: Date,
+  ): Promise<string> {
+    const day = localDay(now, branch.timezone);
+    const [seq] = await tx.$queryRaw<{ orderSequence: number }[]>`
+      UPDATE "RestaurantBranch"
+      SET "orderSequence" = CASE WHEN "orderSequenceDay" = ${day} THEN "orderSequence" + 1 ELSE 1 END,
+          "orderSequenceDay" = ${day}
+      WHERE id = ${branch.id}::uuid
+      RETURNING "orderSequence"`;
+    return String(seq?.orderSequence ?? 1).padStart(3, '0');
+  }
+
   /**
    * The single place where order status changes. Conditional update on (status, version)
    * makes concurrent or duplicate changes fail cleanly instead of double-applying.
@@ -594,6 +757,8 @@ export class OrdersService {
     });
 
     this.realtime.orderUpdated(updated);
+    // Counter orders have no customer account: they follow the order on the table QR page.
+    if (!updated.customer || !updated.customerId) return updated;
     const message = orderStatusMessage(
       updated.customer.locale,
       to,
@@ -619,7 +784,7 @@ export class OrdersService {
       });
     }
     const points = Math.floor(order.total * POINTS_PER_MINOR_UNIT);
-    if (points > 0) {
+    if (points > 0 && order.customerId) {
       const account = await tx.loyaltyAccount.upsert({
         where: { userId: order.customerId },
         create: { userId: order.customerId },
@@ -796,6 +961,7 @@ export class OrdersService {
     return {
       id: o.id,
       number: o.number,
+      channel: o.channel,
       status: o.status,
       version: o.version,
       restaurant: o.restaurant,
@@ -845,7 +1011,7 @@ export class OrdersService {
         ? { tracking: o.trackingRevokedAt ? null : this.trackingUrl(o.trackingId) }
         : {
             // Staff see what they need to hand over the order, nothing more.
-            customer: {
+            customer: o.customer && {
               firstName: o.customer.firstName,
               lastInitial: o.customer.lastName.charAt(0),
               phone: o.customer.phone,

@@ -82,7 +82,7 @@ export default function OrderDetail() {
             <Text variant="price">{money(o.total, o.currency)}</Text>
           </View>
           <Text variant="caption" tone="secondary">
-            {t('order.cash')}
+            {o.channel === 'COUNTER' ? t('order.paidCounter') : t('order.cash')}
           </Text>
         </Card>
         <Card className="gap-2 p-4">
