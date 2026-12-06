@@ -1,6 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
+  counterOrderSchema,
+  type CounterOrderInput,
   orderListQuerySchema,
   type OrderListQuery,
   orderTransitionSchema,
@@ -16,6 +19,7 @@ import { ZodPipe } from '../../common/http/zod.pipe.js';
 import { uuid } from '../../common/util/params.js';
 import { OrdersService } from './orders.service.js';
 
+const idempotencyKey = z.string().trim().min(8).max(100).optional();
 const statsQuery = z.object({ date: z.iso.date().optional() });
 
 @ApiTags('orders (staff)')
@@ -32,6 +36,24 @@ export class StaffOrdersController {
     @Query(new ZodPipe(orderListQuerySchema)) query: OrderListQuery,
   ) {
     return this.orders.listForBranch(user, bid, query);
+  }
+
+  /** Till: the cashier enters a walk-in order, takes the payment and prints the ticket (D-050). */
+  @Post('branches/:bid/orders')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description: 'Unique per sale; retries return the same order',
+  })
+  @ApiZodBody(counterOrderSchema)
+  createCounter(
+    @CurrentUser() user: AuthUser,
+    @Param('bid', uuid()) bid: string,
+    @Body(new ZodPipe(counterOrderSchema)) body: CounterOrderInput,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.orders.createCounter(user, bid, body, new ZodPipe(idempotencyKey).transform(key));
   }
 
   @Get('orders/:id')

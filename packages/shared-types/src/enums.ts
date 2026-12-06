@@ -51,6 +51,11 @@ export const RestaurantStatus = {
 export type RestaurantStatus = (typeof RestaurantStatus)[keyof typeof RestaurantStatus];
 export const RESTAURANT_STATUSES = values('PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED');
 
+/** Where an order was placed: the customer app (remote) or the till (counter, D-050). */
+export const OrderChannel = { APP: 'APP', COUNTER: 'COUNTER' } as const;
+export type OrderChannel = (typeof OrderChannel)[keyof typeof OrderChannel];
+export const ORDER_CHANNELS = values('APP', 'COUNTER');
+
 export const PaymentMethod = { CASH_ON_PICKUP: 'CASH_ON_PICKUP', ONLINE: 'ONLINE' } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 export const PAYMENT_METHODS = values('CASH_ON_PICKUP', 'ONLINE');

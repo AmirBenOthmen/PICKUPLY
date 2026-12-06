@@ -8,6 +8,7 @@ import {
   type CreateOrderInput,
   orderListQuerySchema,
   type OrderListQuery,
+  orderNumberSchema,
   quoteOrderSchema,
   type QuoteOrderInput,
   reviewSchema,
@@ -104,5 +105,40 @@ export class TrackingController {
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   track(@Param('token') token: string) {
     return this.orders.track(token.slice(0, 300));
+  }
+}
+
+const numberParam = new ZodPipe(orderNumberSchema);
+
+@ApiTags('tracking (public)')
+@Public()
+@Controller('public')
+export class PublicCounterController {
+  constructor(private readonly orders: OrdersService) {}
+
+  /** Feature switches the apps read at startup (e.g. whether ordering from the app is on). */
+  @Get('config')
+  config() {
+    return this.orders.publicConfig();
+  }
+
+  /** Branch shown on the table QR page. */
+  @Get('branches/:bid')
+  branch(@Param('bid', uuid()) bid: string) {
+    return this.orders.branchPublic(bid).then((b) => ({
+      id: b.id,
+      name: b.name,
+      restaurant: b.restaurant,
+    }));
+  }
+
+  /**
+   * Table QR: ticket number → tracking token of today's order at this branch. Numbers are short,
+   * so this is rate limited; the tracking view contains no personal data.
+   */
+  @Get('branches/:bid/orders/:number')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  byNumber(@Param('bid', uuid()) bid: string, @Param('number') number: string) {
+    return this.orders.trackingByNumber(bid, numberParam.transform(number));
   }
 }

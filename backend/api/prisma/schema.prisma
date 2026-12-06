@@ -54,6 +54,13 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum OrderChannel {
+  /// Placed by a signed-in customer from the mobile app (remote ordering).
+  APP
+  /// Entered and paid at the till by a cashier; the customer follows it from the table QR.
+  COUNTER
+}
+
 enum PaymentMethod {
   CASH_ON_PICKUP
   ONLINE
@@ -112,7 +119,8 @@ model User {
   memberships         RestaurantMember[]
   refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
-  orders              Order[]
+  orders              Order[]              @relation("CustomerOrders")
+  counterOrders       Order[]              @relation("CashierOrders")
   reviews             Review[]
   favoriteRestaurants FavoriteRestaurant[]
   favoriteProducts    FavoriteProduct[]
@@ -434,7 +442,11 @@ model Order {
   id                   String        @id @default(uuid(7)) @db.Uuid
   /// Human-friendly code shown to customer and kitchen, unique per branch and day ("A-042").
   number               String
-  customerId           String        @db.Uuid
+  /// Null for counter orders (walk-in customer, no account).
+  customerId           String?       @db.Uuid
+  channel              OrderChannel  @default(APP)
+  /// Staff member who entered a counter order.
+  cashierId            String?       @db.Uuid
   restaurantId         String        @db.Uuid
   branchId             String        @db.Uuid
   status               OrderStatus   @default(PENDING)
@@ -464,7 +476,8 @@ model Order {
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
-  customer            User                 @relation(fields: [customerId], references: [id])
+  customer            User?                @relation("CustomerOrders", fields: [customerId], references: [id])
+  cashier             User?                @relation("CashierOrders", fields: [cashierId], references: [id])
   restaurant          Restaurant           @relation(fields: [restaurantId], references: [id])
   branch              RestaurantBranch     @relation(fields: [branchId], references: [id])
   promotion           Promotion?           @relation(fields: [promotionId], references: [id])
@@ -475,10 +488,12 @@ model Order {
   loyaltyTransactions LoyaltyTransaction[]
 
   @@unique([customerId, idempotencyKey])
+  @@unique([cashierId, idempotencyKey])
   @@index([branchId, status])
   @@index([branchId, createdAt])
   @@index([restaurantId, createdAt])
   @@index([customerId, createdAt])
+  @@index([branchId, number])
 }
 
 model OrderItem {

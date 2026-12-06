@@ -26,6 +26,7 @@ describe('kitchen workflow', () => {
 const order = (over: Partial<OrderView> = {}): OrderView => ({
   id: 'o1',
   number: '042',
+  channel: 'APP',
   status: 'PREPARING',
   version: 2,
   restaurant: { id: 'r', name: 'Dar El Lablabi', slug: 'dar', logoUrl: null },
