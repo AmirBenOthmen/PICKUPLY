@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { cartCount, cartEstimate, useCart } from '../lib/cart';
 import { useFormat } from '../lib/format';
+import { useRemoteOrdering } from '../lib/queries';
 
 /** Floating cart bar: appears with the first item, badge bounces on every change. */
 export function CartBar({ bottomOffset = 16 }: { bottomOffset?: number }) {
@@ -25,6 +26,7 @@ export function CartBar({ bottomOffset = 16 }: { bottomOffset?: number }) {
   const lines = useCart((s) => s.lines);
   const restaurant = useCart((s) => s.restaurant);
   const count = cartCount(lines);
+  const remoteOrdering = useRemoteOrdering();
   const reduced = useReducedMotion();
   const bump = useSharedValue(1);
 
@@ -34,7 +36,7 @@ export function CartBar({ bottomOffset = 16 }: { bottomOffset?: number }) {
   }, [count, bump, reduced]);
   const badge = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
 
-  if (count === 0 || !restaurant) return null;
+  if (!remoteOrdering || count === 0 || !restaurant) return null;
   return (
     <Animated.View
       entering={FadeInDown.springify().damping(18)}

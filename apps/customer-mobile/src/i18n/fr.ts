@@ -116,6 +116,11 @@ const fr: Translation = {
     replace: 'Nouveau panier',
     added: 'Ajouté au panier',
   },
+  counter: {
+    title: 'Commandez à la caisse',
+    body: 'Commandez et payez à la caisse. Vous recevez un ticket avec votre numéro de commande : scannez le QR code de votre table et entrez ce numéro pour suivre votre commande.',
+    orderAtTill: 'Commandez et payez à la caisse',
+  },
   cart: {
     title: 'Votre panier',
     view: 'Voir le panier · {{count}}',
