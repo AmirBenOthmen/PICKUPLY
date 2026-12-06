@@ -3,7 +3,7 @@ import { Redirect, Tabs } from 'expo-router';
 import {
   BarChart3,
   ChefHat,
-  ScanLine,
+  Receipt,
   Settings,
   UtensilsCrossed,
   type LucideIcon,
@@ -46,7 +46,7 @@ export default function MainLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.board'), tabBarIcon: icon(ChefHat) }} />
-      <Tabs.Screen name="scan" options={{ title: t('tabs.scan'), tabBarIcon: icon(ScanLine) }} />
+      <Tabs.Screen name="till" options={{ title: t('tabs.till'), tabBarIcon: icon(Receipt) }} />
       <Tabs.Screen
         name="availability"
         options={{ title: t('tabs.availability'), tabBarIcon: icon(UtensilsCrossed) }}

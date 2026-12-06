@@ -74,8 +74,12 @@ export function Ticket({
           <View>
             <Text variant="timer">#{order.number}</Text>
             <Text variant="caption" tone="secondary">
-              {order.customer ? `${order.customer.firstName} ${order.customer.lastInitial}.` : ''} ·{' '}
-              {t('board.items', { count })}
+              {order.channel === 'COUNTER'
+                ? t('board.counter')
+                : order.customer
+                  ? `${order.customer.firstName} ${order.customer.lastInitial}.`
+                  : ''}{' '}
+              · {t('board.items', { count })}
             </Text>
           </View>
           <View className="items-end gap-1">
