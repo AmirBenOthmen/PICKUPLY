@@ -166,6 +166,7 @@ const fr = {
     longitude: 'Longitude',
     basePrep: 'Préparation de base (min)',
     accepting: 'Accepte les commandes',
+    tableQr: 'QR code des tables',
     hours: 'Horaires',
     addSlot: 'Ajouter un créneau',
     day: 'Jour',

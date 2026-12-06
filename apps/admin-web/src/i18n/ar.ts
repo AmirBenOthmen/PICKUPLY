@@ -168,6 +168,7 @@ const ar: Translation = {
     longitude: 'خط الطول',
     basePrep: 'وقت التحضير الأساسي (دقيقة)',
     accepting: 'يستقبل الطلبات',
+    tableQr: 'رمز QR للطاولات',
     hours: 'أوقات العمل',
     addSlot: 'إضافة فترة',
     day: 'اليوم',

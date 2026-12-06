@@ -167,6 +167,7 @@ const en: Translation = {
     longitude: 'Longitude',
     basePrep: 'Base prep time (min)',
     accepting: 'Accepting orders',
+    tableQr: 'Table QR code',
     hours: 'Opening hours',
     addSlot: 'Add slot',
     day: 'Day',
