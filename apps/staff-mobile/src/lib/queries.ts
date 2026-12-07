@@ -1,5 +1,6 @@
 import {
   ACTIVE_ORDER_STATUSES,
+  type MemberRole,
   type Menu,
   type OrderItemStatus,
   type OrderStatus,
@@ -16,7 +17,7 @@ export interface StaffBranch {
   id: string;
   name: string;
   city: string;
-  role: 'OWNER' | 'MANAGER' | 'STAFF';
+  role: MemberRole;
   restaurant: { id: string; name: string; logoUrl: string | null };
 }
 

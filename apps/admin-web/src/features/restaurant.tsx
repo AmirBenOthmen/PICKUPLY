@@ -37,7 +37,8 @@ const dayName = (d: number) =>
 function ProfileCard({ r }: { r: ManagedRestaurant }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const canEdit = r.myRole !== 'STAFF';
+  // Only owners and managers edit the restaurant; staff, cashiers and cooks only see it (D-070).
+  const canEdit = r.myRole === 'OWNER' || r.myRole === 'MANAGER';
   const { register, handleSubmit, setValue, watch, formState } = useForm({
     defaultValues: {
       name: r.name,
@@ -380,7 +381,7 @@ export default function Restaurant() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>{t('restaurant.branches')}</CardTitle>
-            {r.myRole !== 'STAFF' ? (
+            {r.myRole === 'OWNER' || r.myRole === 'MANAGER' ? (
               <Button
                 size="sm"
                 onClick={() => {
@@ -412,7 +413,7 @@ export default function Restaurant() {
                     </a>
                   </Button>
                 </div>
-                {r.myRole !== 'STAFF' ? (
+                {r.myRole === 'OWNER' || r.myRole === 'MANAGER' ? (
                   <Button
                     variant="ghost"
                     size="icon"

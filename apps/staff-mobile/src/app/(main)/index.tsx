@@ -5,6 +5,7 @@ import type {
   OrderView,
 } from '@pickuply/shared-types';
 import { EmptyState, PressableScale, Skeleton, Text, useTheme } from '@pickuply/ui-native';
+import { Redirect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { BellRing, CircleCheckBig, Radio, WifiOff } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -15,9 +16,13 @@ import { ErrorState, Screen } from '../../components/screen';
 import { NEXT, Ticket, useNow } from '../../components/ticket';
 import { errorMessage } from '../../lib/errors';
 import { usePreferences } from '../../lib/preferences';
+import { useAbilities } from '../../lib/roles';
 import { useBoard, useItemStatus, useTransition } from '../../lib/queries';
 import { useBranchLive } from '../../lib/realtime';
 import { playNewOrderChime } from '../../lib/sound';
+
+/** A cashier opens the app on the till once per launch, then may come back here (D-070). */
+let cashierLanded = false;
 
 const COLUMNS = [
   'PENDING',
@@ -37,6 +42,7 @@ export default function Board() {
   const board = useBoard(branchId);
   const transition = useTransition(branchId);
   const itemStatus = useItemStatus(branchId);
+  const can = useAbilities();
   const now = useNow();
   const [tab, setTab] = useState<Column>('PENDING');
   const [alert, setAlert] = useState<string | null>(null);
@@ -117,9 +123,16 @@ export default function Board() {
         onReject={reject}
         busyItemId={busyItemId}
         onItem={setItem}
+        canCook={can.cook}
+        canHandOver={can.handOver}
       />
     </Animated.View>
   );
+
+  if (can.sell && !can.cook && !cashierLanded) {
+    cashierLanded = true;
+    return <Redirect href="/(main)/till" />;
+  }
 
   return (
     <Screen>

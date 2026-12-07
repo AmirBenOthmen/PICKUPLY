@@ -30,14 +30,19 @@ export const PlatformRole = {
 export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole];
 export const PLATFORM_ROLES = values('USER', 'SUPER_ADMIN');
 
-/** Role of a user inside one restaurant. */
+/**
+ * Role of a user inside one restaurant. STAFF does both till and kitchen; CASHIER only the till,
+ * COOK only the kitchen (D-070).
+ */
 export const MemberRole = {
   OWNER: 'OWNER',
   MANAGER: 'MANAGER',
   STAFF: 'STAFF',
+  CASHIER: 'CASHIER',
+  COOK: 'COOK',
 } as const;
 export type MemberRole = (typeof MemberRole)[keyof typeof MemberRole];
-export const MEMBER_ROLES = values('OWNER', 'MANAGER', 'STAFF');
+export const MEMBER_ROLES = values('OWNER', 'MANAGER', 'STAFF', 'CASHIER', 'COOK');
 
 export const UserStatus = { ACTIVE: 'ACTIVE', SUSPENDED: 'SUSPENDED' } as const;
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];

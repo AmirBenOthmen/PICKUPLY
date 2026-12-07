@@ -49,6 +49,8 @@ export function Ticket({
   onReject,
   busyItemId = null,
   onItem,
+  canCook = true,
+  canHandOver = true,
 }: {
   order: OrderView;
   now: number;
@@ -59,6 +61,10 @@ export function Ticket({
   busyItemId?: string | null;
   /** Kitchen progress per line (D-069); shown when the order has several lines. */
   onItem?: (o: OrderView, itemId: string, to: OrderItemStatus) => void;
+  /** Kitchen actions (D-070): a cashier sees the board read-only. */
+  canCook?: boolean;
+  /** Hand-over of ready orders (cashier and cook). */
+  canHandOver?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -67,10 +73,11 @@ export function Ticket({
       ? (now - new Date(order.estimatedReadyAt).getTime()) / 60_000
       : -1;
   const level = lateBy > 5 ? 'danger' : lateBy > 0 ? 'warning' : 'default';
-  const next = NEXT[order.status];
+  const step = NEXT[order.status];
+  const next = step && (step.to === 'COMPLETED' ? canHandOver : canCook) ? step : undefined;
   const count = order.items.reduce((s, i) => s + i.quantity, 0);
   const perLine = Boolean(onItem) && order.items.length > 1 && order.status !== 'PENDING';
-  const editable = ITEM_EDITABLE_ORDER_STATUSES.includes(order.status);
+  const editable = canCook && ITEM_EDITABLE_ORDER_STATUSES.includes(order.status);
   const ready = order.items.filter((i) => i.status === 'READY').length;
 
   return (

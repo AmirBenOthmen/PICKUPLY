@@ -220,7 +220,7 @@ export class OrdersService {
     idempotencyKey: string | undefined,
     now = new Date(),
   ) {
-    const access = await this.access.forBranch(user, branchId, Permission.ORDER_MANAGE);
+    const access = await this.access.forBranch(user, branchId, Permission.ORDER_SELL);
     if (idempotencyKey) {
       const existing = await this.prisma.order.findUnique({
         where: { cashierId_idempotencyKey: { cashierId: user.id, idempotencyKey } },
@@ -583,7 +583,12 @@ export class OrdersService {
   async transition(user: AuthUser, orderId: string, input: OrderTransitionInput) {
     const order = await this.prisma.order.findUnique({ where: { id: orderId } });
     if (!order) throw notFound('Order');
-    const access = await this.access.forBranch(user, order.branchId, Permission.ORDER_MANAGE);
+    // Handing over is the till's job too (D-070); every other change is the kitchen's.
+    const access = await this.access.forBranch(
+      user,
+      order.branchId,
+      input.to === 'COMPLETED' ? Permission.ORDER_HANDOVER : Permission.ORDER_MANAGE,
+    );
     if (
       input.expectedVersion !== undefined &&
       input.expectedVersion !== order.version &&
@@ -711,7 +716,7 @@ export class OrdersService {
 
   /** QR / code pickup validation. Safe against duplicate scans and wrong branches. */
   async pickup(user: AuthUser, branchId: string, token: string) {
-    await this.access.forBranch(user, branchId, Permission.ORDER_MANAGE);
+    await this.access.forBranch(user, branchId, Permission.ORDER_HANDOVER);
     const order = await this.byTrackingToken(token);
     if (order.branchId !== branchId) {
       throw conflict('ORDER_OTHER_BRANCH', `This order belongs to ${order.branch.name}`, {

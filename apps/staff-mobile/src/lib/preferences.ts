@@ -1,3 +1,4 @@
+import type { MemberRole } from '@pickuply/shared-types';
 import type { ThemePreference } from '@pickuply/ui-native';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -10,6 +11,8 @@ export interface SelectedBranch {
   name: string;
   restaurantId: string;
   restaurantName: string;
+  /** Role at this branch when it was chosen (D-070); refreshed from the server. */
+  role?: MemberRole;
 }
 
 interface StaffPreferences {

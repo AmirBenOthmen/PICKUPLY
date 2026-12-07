@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File .\infrastructure\scripts\setup-database
   `packages/ui-native`. React is pinned to 19.3.0 for the whole workspace (pnpm `overrides`);
   never let a second React copy appear (tests guard it). Install Expo modules with
   `npx expo install` from the app folder so versions match the SDK.
-- **Demo accounts** (seed): `admin@`, `owner@`, `manager@`, `staff@`, `customer@pickuply.dev`,
+- **Demo accounts** (seed): `admin@`, `owner@`, `manager@`, `staff@`, `cashier@`, `cook@`, `customer@pickuply.dev`,
   password `Pickuply2026` — development only.
 - **Docker policy: production deployment only.** Local development never uses Docker: it runs
   on the native PostgreSQL 19 Windows service on port 5432 (role `pickuply`, database
