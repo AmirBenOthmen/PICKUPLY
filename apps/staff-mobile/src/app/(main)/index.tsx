@@ -1,4 +1,9 @@
-import type { OrderRealtimePayload, OrderStatus, OrderView } from '@pickuply/shared-types';
+import type {
+  OrderItemStatus,
+  OrderRealtimePayload,
+  OrderStatus,
+  OrderView,
+} from '@pickuply/shared-types';
 import { EmptyState, PressableScale, Skeleton, Text, useTheme } from '@pickuply/ui-native';
 import * as Haptics from 'expo-haptics';
 import { BellRing, CircleCheckBig, Radio, WifiOff } from 'lucide-react-native';
@@ -10,7 +15,7 @@ import { ErrorState, Screen } from '../../components/screen';
 import { NEXT, Ticket, useNow } from '../../components/ticket';
 import { errorMessage } from '../../lib/errors';
 import { usePreferences } from '../../lib/preferences';
-import { useBoard, useTransition } from '../../lib/queries';
+import { useBoard, useItemStatus, useTransition } from '../../lib/queries';
 import { useBranchLive } from '../../lib/realtime';
 import { playNewOrderChime } from '../../lib/sound';
 
@@ -31,6 +36,7 @@ export default function Board() {
   const branchId = branch?.id ?? '';
   const board = useBoard(branchId);
   const transition = useTransition(branchId);
+  const itemStatus = useItemStatus(branchId);
   const now = useNow();
   const [tab, setTab] = useState<Column>('PENDING');
   const [alert, setAlert] = useState<string | null>(null);
@@ -64,6 +70,18 @@ export default function Board() {
       },
     );
   };
+  const setItem = (order: OrderView, itemId: string, to: OrderItemStatus) => {
+    setError(null);
+    void Haptics.selectionAsync().catch(() => undefined);
+    itemStatus.mutate(
+      { order, itemId, to },
+      {
+        onError: (e) => {
+          setError(errorMessage(t, e));
+        },
+      },
+    );
+  };
   const reject = (order: OrderView) => {
     Alert.alert(t('board.rejectTitle'), `#${order.number}`, [
       ...t('board.rejectReasons', { returnObjects: true }).map((reason) => ({
@@ -87,10 +105,19 @@ export default function Board() {
   const orders = board.data?.items ?? [];
   const byStatus = (s: Column) => orders.filter((o) => o.status === s);
   const busyId = transition.isPending ? transition.variables.order.id : null;
+  const busyItemId = itemStatus.isPending ? itemStatus.variables.itemId : null;
   const tablet = width >= 900;
   const renderTicket = (o: OrderView) => (
     <Animated.View key={o.id} layout={LinearTransition} entering={FadeInUp}>
-      <Ticket order={o} now={now} busy={busyId === o.id} onAdvance={advance} onReject={reject} />
+      <Ticket
+        order={o}
+        now={now}
+        busy={busyId === o.id}
+        onAdvance={advance}
+        onReject={reject}
+        busyItemId={busyItemId}
+        onItem={setItem}
+      />
     </Animated.View>
   );
 

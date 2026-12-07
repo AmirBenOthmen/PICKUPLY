@@ -2,6 +2,7 @@ import type { MenuProduct, OrderView } from '@pickuply/shared-types';
 import {
   Button,
   Card,
+  Chip,
   EmptyState,
   QuantityStepper,
   Skeleton,
@@ -9,19 +10,21 @@ import {
   useTheme,
 } from '@pickuply/ui-native';
 import * as Haptics from 'expo-haptics';
-import { CircleCheckBig, Receipt, ShoppingBag } from 'lucide-react-native';
+import { CircleCheckBig, Printer, Receipt, Search, ShoppingBag } from 'lucide-react-native';
 import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Alert, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { ProductOptions } from '../../components/product-options';
 import { ErrorState, Screen } from '../../components/screen';
 import { errorMessage } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
 import { usePreferences } from '../../lib/preferences';
-import { useCounterOrder, useTillMenu, useTillQuote } from '../../lib/queries';
+import { useCounterOrder, usePrintReceipt, useTillMenu, useTillQuote } from '../../lib/queries';
 import {
   itemCount,
+  matchesSearch,
+  MAX_NOTES,
   needsOptions,
   newSaleKey,
   quickLine,
@@ -47,8 +50,16 @@ export default function Till() {
   const [choosing, setChoosing] = useState<MenuProduct | null>(null);
   const [showCart, setShowCart] = useState(false);
   const [ticket, setTicket] = useState<OrderView | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const currency = menu.data?.currency ?? 'TND';
   const { money } = useFormat();
+  const { colors } = useTheme();
+  const categories = (menu.data?.categories ?? []).filter((c) => c.products.length > 0);
+  const shown = categories
+    .filter((c) => category === null || c.id === category)
+    .map((c) => ({ ...c, products: c.products.filter((p) => matchesSearch(p, query)) }))
+    .filter((c) => c.products.length > 0);
 
   const add = (line: Omit<TillLine, 'key'>) => {
     dispatch({ type: 'add', line });
@@ -101,8 +112,54 @@ export default function Till() {
   }
 
   const menuView = (
-    <ScrollView contentContainerClassName="gap-4 px-5 pb-28 pt-3">
+    <ScrollView
+      contentContainerClassName="gap-4 px-5 pb-28 pt-3"
+      keyboardShouldPersistTaps="handled"
+      stickyHeaderIndices={[1]}
+    >
       <Text variant="h1">{t('till.title')}</Text>
+      <View className="gap-3 bg-background pb-1">
+        <View className="h-12 flex-row items-center gap-2 rounded-md border border-border bg-surface px-3">
+          <Search size={18} color={colors.textSecondary} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('till.search')}
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={t('till.search')}
+            autoCorrect={false}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            className="h-12 flex-1 text-text"
+            style={{ fontFamily: 'PlusJakartaSans_500Medium', fontSize: 16 }}
+          />
+        </View>
+        {categories.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2"
+          >
+            <Chip
+              label={t('till.all')}
+              selected={category === null}
+              onPress={() => {
+                setCategory(null);
+              }}
+            />
+            {categories.map((c) => (
+              <Chip
+                key={c.id}
+                label={c.name}
+                selected={category === c.id}
+                onPress={() => {
+                  setCategory(category === c.id ? null : c.id);
+                }}
+              />
+            ))}
+          </ScrollView>
+        ) : null}
+      </View>
       {menu.isPending ? (
         [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 w-full" />)
       ) : menu.isError ? (
@@ -111,31 +168,31 @@ export default function Till() {
             void menu.refetch();
           }}
         />
-      ) : menu.data.categories.every((c) => c.products.length === 0) ? (
+      ) : categories.length === 0 ? (
         <EmptyState icon={ShoppingBag} title={t('till.title')} message={t('till.menuEmpty')} />
+      ) : shown.length === 0 ? (
+        <EmptyState icon={Search} title={t('till.noResults')} message={t('till.noResultsHint')} />
       ) : (
-        menu.data.categories
-          .filter((c) => c.products.length > 0)
-          .map((c) => (
-            <View key={c.id} className="gap-2">
-              <Text variant="overline" tone="muted" className="mt-2">
-                {c.name}
-              </Text>
-              <View className="flex-row flex-wrap gap-3">
-                {c.products.map((p) => (
-                  <ProductTile
-                    key={p.id}
-                    product={p}
-                    currency={currency}
-                    columns={tablet ? 3 : 2}
-                    onPress={() => {
-                      pick(p);
-                    }}
-                  />
-                ))}
-              </View>
+        shown.map((c) => (
+          <View key={c.id} className="gap-2">
+            <Text variant="overline" tone="muted" className="mt-2">
+              {c.name}
+            </Text>
+            <View className="flex-row flex-wrap gap-3">
+              {c.products.map((p) => (
+                <ProductTile
+                  key={p.id}
+                  product={p}
+                  currency={currency}
+                  columns={tablet ? 3 : 2}
+                  onPress={() => {
+                    pick(p);
+                  }}
+                />
+              ))}
             </View>
-          ))
+          </View>
+        ))
       )}
     </ScrollView>
   );
@@ -149,6 +206,9 @@ export default function Till() {
       busy={counter.isPending}
       onQuantity={(key, quantity) => {
         dispatch({ type: 'setQuantity', key, quantity });
+      }}
+      onNotes={(key, notes) => {
+        dispatch({ type: 'setNotes', key, notes });
       }}
       onClear={reset}
       onCashIn={cashIn}
@@ -252,6 +312,7 @@ function CartPanel({
   pricingError,
   busy,
   onQuantity,
+  onNotes,
   onClear,
   onCashIn,
   onBack,
@@ -262,12 +323,14 @@ function CartPanel({
   pricingError: string | null;
   busy: boolean;
   onQuantity: (key: string, quantity: number) => void;
+  onNotes: (key: string, notes: string) => void;
   onClear: () => void;
   onCashIn: (total: number) => void;
   onBack?: () => void;
 }) {
   const { t } = useTranslation();
   const { money } = useFormat();
+  const { colors } = useTheme();
   return (
     <View className="flex-1">
       <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
@@ -278,7 +341,7 @@ function CartPanel({
           <Button label={t('till.clear')} variant="ghost" fullWidth={false} onPress={onClear} />
         ) : null}
       </View>
-      <ScrollView contentContainerClassName="gap-2 px-5 pb-4">
+      <ScrollView contentContainerClassName="gap-2 px-5 pb-4" keyboardShouldPersistTaps="handled">
         {lines.length === 0 ? (
           <Text tone="secondary" className="py-10 text-center">
             {t('till.cartEmpty')}
@@ -303,6 +366,19 @@ function CartPanel({
                   onQuantity(l.key, q);
                 }}
                 labels={{ decrease: t('till.decrease'), increase: t('till.increase') }}
+              />
+              <TextInput
+                value={l.notes ?? ''}
+                onChangeText={(v) => {
+                  onNotes(l.key, v);
+                }}
+                placeholder={t('till.notesPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('till.notes', { name: l.name })}
+                maxLength={MAX_NOTES}
+                returnKeyType="done"
+                className="min-h-[44px] rounded-sm border border-border bg-background px-3 text-text"
+                style={{ fontFamily: 'PlusJakartaSans_500Medium', fontSize: 15 }}
               />
             </Card>
           ))
@@ -347,9 +423,20 @@ function CartPanel({
 
 /** Shown after cash-in: the number to give (or read out) to the customer. */
 function TicketView({ order, onNext }: { order: OrderView; onNext: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { money } = useFormat();
+  const print = usePrintReceipt();
+  const printTicket = () => {
+    print.mutate(
+      { orderId: order.id, lang: i18n.language },
+      {
+        onError: (e) => {
+          Alert.alert(t('till.printFailed'), errorMessage(t, e));
+        },
+      },
+    );
+  };
   return (
     <Screen>
       <ScrollView contentContainerClassName="flex-grow items-center justify-center gap-5 px-6 py-8">
@@ -373,6 +460,7 @@ function TicketView({ order, onNext }: { order: OrderView; onNext: () => void })
               <Text className="flex-1">
                 {i.quantity}× {i.productName}
                 {i.variantName ? ` (${i.variantName})` : ''}
+                {i.notes ? ` · “${i.notes}”` : ''}
               </Text>
               <Text variant="label">{money(i.lineTotal, order.currency)}</Text>
             </View>
@@ -388,8 +476,15 @@ function TicketView({ order, onNext }: { order: OrderView; onNext: () => void })
         <Text tone="secondary" className="max-w-[480px] text-center">
           {t('till.ticketHint')}
         </Text>
-        <View className="w-full max-w-[480px]">
-          <Button size="xl" label={t('till.newSale')} onPress={onNext} />
+        <View className="w-full max-w-[480px] gap-3">
+          <Button
+            size="xl"
+            icon={Printer}
+            label={t('till.print')}
+            loading={print.isPending}
+            onPress={printTicket}
+          />
+          <Button size="xl" variant="secondary" label={t('till.newSale')} onPress={onNext} />
         </View>
       </ScrollView>
     </Screen>

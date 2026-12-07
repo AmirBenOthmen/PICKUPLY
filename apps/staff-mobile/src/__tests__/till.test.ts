@@ -1,6 +1,8 @@
 import type { MenuProduct } from '@pickuply/shared-types';
 import {
   itemCount,
+  matchesSearch,
+  MAX_NOTES,
   MAX_QUANTITY,
   needsOptions,
   newSaleKey,
@@ -78,6 +80,30 @@ describe('till cart', () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  it('keeps a remark on its own line and sends it to the kitchen', () => {
+    let lines = tillReducer([], { type: 'add', line: quickLine(product()) });
+    const key = lines[0]?.key ?? '';
+    lines = tillReducer(lines, { type: 'setNotes', key, notes: '  sans oignon ' });
+    // The next Brik is a plain one: it must not inherit the remark.
+    lines = tillReducer(lines, { type: 'add', line: quickLine(product()) });
+    expect(lines).toHaveLength(2);
+    expect(new Set(lines.map((l) => l.key)).size).toBe(2);
+    expect(toOrderItems(lines)).toEqual([
+      { productId: 'p1', extraIds: [], quantity: 1, notes: 'sans oignon' },
+      { productId: 'p1', extraIds: [], quantity: 1 },
+    ]);
+    lines = tillReducer(lines, { type: 'setNotes', key, notes: 'x'.repeat(500) });
+    expect(lines[0]?.notes).toHaveLength(MAX_NOTES);
+  });
+
+  it('finds products without caring about case or accents', () => {
+    const brik = product({ name: 'Brik à l’œuf', description: 'Thon, câpres' });
+    expect(matchesSearch(brik, '')).toBe(true);
+    expect(matchesSearch(brik, 'BRIK A')).toBe(true);
+    expect(matchesSearch(brik, 'capres')).toBe(true);
+    expect(matchesSearch(brik, 'pizza')).toBe(false);
   });
 
   it('creates a new idempotency key for every sale', () => {
