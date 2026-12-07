@@ -169,6 +169,21 @@ PENDING ──► CONFIRMED ──► PREPARING ──► READY ──► COMPLE
   reload. An opt-in button (`data-alert`) unlocks sound: on READY or CANCELLED the page beeps,
   vibrates and blinks its title. It only works while the page is open (no Web Push yet).
 
+## Kitchen line statuses and till ticket (D-069)
+
+| Method | Path                                     | Notes                                                                                                                                                                                      |
+| ------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/staff/orders/:id/items/:itemId/status` | Body `{ to }` with `PENDING`, `PREPARING` or `READY` (`ORDER_MANAGE`). Idempotent. Allowed while the order is `CONFIRMED` or `PREPARING`, else `409 ORDER_ITEM_LOCKED`. Returns the order. |
+| GET    | `/staff/orders/:id/receipt`              | `{ html }`: printable 80 mm customer ticket (number, lines, remarks, total, table QR). Language from `Accept-Language`.                                                                    |
+
+- Lines move PENDING → PREPARING → READY; a line can go back one step (undo).
+- The order follows its lines: the first line that starts moves a `CONFIRMED` order to `PREPARING`;
+  when every line is `READY` the order becomes `READY` (normal transition: history, realtime,
+  notifications). Moving the whole order to `READY` marks every line ready.
+- Each line change increments the order `version` and emits `order.updated`.
+- `OrderView.items[]` has `status` and `statusChangedAt`; `TrackingView.items[]` lists
+  `{ name, variantName, quantity, status }` (no personal data).
+
 ## Realtime (Socket.IO)
 
 Namespace **`/realtime`**. Handshake: `auth: { token: <accessToken> }` (optional).
