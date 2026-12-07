@@ -30,6 +30,10 @@ type Key =
   | 'alertActive'
   | 'readyTitle'
   | 'readyBody'
+  | 'items'
+  | 'itemPENDING'
+  | 'itemPREPARING'
+  | 'itemREADY'
   | OrderStatus;
 const T: Record<PageLang, Record<Key, string>> = {
   fr: {
@@ -58,6 +62,10 @@ const T: Record<PageLang, Record<Key, string>> = {
     alertActive: '🔔 Alerte activée : gardez cette page ouverte',
     readyTitle: 'Votre commande est prête !',
     readyBody: 'Présentez votre ticket au comptoir pour la récupérer.',
+    items: 'Vos articles',
+    itemPENDING: 'En attente',
+    itemPREPARING: 'En préparation',
+    itemREADY: 'Prêt',
     PENDING: 'En attente du restaurant',
     CONFIRMED: 'Acceptée',
     PREPARING: 'En préparation',
@@ -91,6 +99,10 @@ const T: Record<PageLang, Record<Key, string>> = {
     alertActive: '🔔 Alert on: keep this page open',
     readyTitle: 'Your order is ready!',
     readyBody: 'Show your ticket at the counter to collect it.',
+    items: 'Your items',
+    itemPENDING: 'Waiting',
+    itemPREPARING: 'Being prepared',
+    itemREADY: 'Ready',
     PENDING: 'Waiting for the restaurant',
     CONFIRMED: 'Accepted',
     PREPARING: 'Being prepared',
@@ -124,6 +136,10 @@ const T: Record<PageLang, Record<Key, string>> = {
     alertActive: '🔔 التنبيه مفعّل: أبقِ هذه الصفحة مفتوحة',
     readyTitle: 'طلبك جاهز!',
     readyBody: 'قدّم تذكرتك عند الشباك لاستلامه.',
+    items: 'أصنافك',
+    itemPENDING: 'في الانتظار',
+    itemPREPARING: 'قيد التحضير',
+    itemREADY: 'جاهز',
     PENDING: 'في انتظار المطعم',
     CONFIRMED: 'تم القبول',
     PREPARING: 'قيد التحضير',
@@ -166,6 +182,7 @@ li.done .dot{background:var(--ok)}li.active .dot{background:var(--primary);box-s
 .btn:focus-visible,.num-input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .num-input{display:block;width:100%;margin-top:8px;font:inherit;font-size:40px;font-weight:800;text-align:center;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px}
 .ready{background:var(--ok-soft);border-color:var(--ok);border-width:2px;text-align:center}.ready h2{margin:0 0 4px;font-size:24px;color:var(--ok)}.ready p{margin:0}
+.items{list-style:none;padding:0;margin:8px 0 0}.items li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.items li:first-child{border-top:0}.items .q{font-weight:800;min-width:2.2em}.items .n{flex:1;min-width:0}.items .pill{font-size:13px;white-space:nowrap}
 .btn[aria-pressed=true]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .err{color:var(--bad);font-weight:600;margin:12px 0 0}.small{font-size:13px;word-break:break-all}
 .poster{text-align:center}.qr{background:#fff;border-radius:20px;padding:16px;margin:16px auto;max-width:320px}.qr svg{display:block;width:100%;height:auto}
@@ -219,6 +236,17 @@ ${active && data.estimatedReadyAt && data.status !== 'READY' ? `<p>${esc(t.eta)}
 ${data.status === 'READY' ? `<div class="card ready" role="alert"><h2>${esc(t.readyTitle)}</h2><p>${esc(counter ? t.readyBody : t.instructions)}</p></div>` : ''}
 ${active && data.status !== 'READY' ? `<button class="btn ghost" type="button" data-alert data-active="${esc(t.alertActive)}" aria-pressed="false" hidden>${esc(t.alertOn)}</button>` : ''}
 ${data.status !== 'CANCELLED' ? `<div class="card"><ol>${steps}</ol></div>` : ''}
+${
+  // Several lines: show the kitchen progress of each one (D-069).
+  active && data.items.length > 1
+    ? `<div class="card"><b>${esc(t.items)}</b><ul class="items">${data.items
+        .map(
+          (i) =>
+            `<li><span class="q">${i.quantity}×</span><span class="n">${esc(i.name)}${i.variantName ? ` <span class="muted">· ${esc(i.variantName)}</span>` : ''}</span><span class="pill s-${esc(i.status)}">${esc(t[`item${i.status}`])}</span></li>`,
+        )
+        .join('')}</ul></div>`
+    : ''
+}
 <div class="card"><b>${esc(t.pickup)}</b><p class="muted" style="margin:4px 0 0">${esc(data.branch.street)}, ${esc(data.branch.city)}</p><p style="margin:12px 0 0">${esc(counter ? t.counter : t.instructions)}</p></div>
 ${
   counter

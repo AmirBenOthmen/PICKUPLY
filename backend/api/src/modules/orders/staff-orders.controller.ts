@@ -4,6 +4,8 @@ import { Throttle } from '@nestjs/throttler';
 import {
   counterOrderSchema,
   type CounterOrderInput,
+  orderItemStatusSchema,
+  type OrderItemStatusInput,
   orderListQuerySchema,
   type OrderListQuery,
   orderTransitionSchema,
@@ -17,6 +19,7 @@ import { CurrentUser } from '../../common/auth/decorators.js';
 import { ApiZodBody, ApiZodQuery } from '../../common/http/openapi.js';
 import { ZodPipe } from '../../common/http/zod.pipe.js';
 import { uuid } from '../../common/util/params.js';
+import { pickLang } from '../tracking-page/render.js';
 import { OrdersService } from './orders.service.js';
 
 const idempotencyKey = z.string().trim().min(8).max(100).optional();
@@ -70,6 +73,29 @@ export class StaffOrdersController {
     @Body(new ZodPipe(orderTransitionSchema)) body: OrderTransitionInput,
   ) {
     return this.orders.transition(user, id, body);
+  }
+
+  /** Kitchen progress of one line; the order follows its lines (D-069). */
+  @Post('orders/:id/items/:itemId/status')
+  @HttpCode(200)
+  @ApiZodBody(orderItemStatusSchema)
+  itemStatus(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuid()) id: string,
+    @Param('itemId', uuid()) itemId: string,
+    @Body(new ZodPipe(orderItemStatusSchema)) body: OrderItemStatusInput,
+  ) {
+    return this.orders.setItemStatus(user, id, itemId, body);
+  }
+
+  /** Customer ticket as printable HTML (80 mm), with the table QR code (D-069). */
+  @Get('orders/:id/receipt')
+  receipt(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuid()) id: string,
+    @Headers('accept-language') acceptLanguage: string | undefined,
+  ) {
+    return this.orders.receipt(user, id, pickLang(acceptLanguage));
   }
 
   @Post('branches/:bid/pickups')
