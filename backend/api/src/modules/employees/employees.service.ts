@@ -16,9 +16,11 @@ import { PlanLimitsService } from '../restaurants/plan-limits.service.js';
 const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
 /** Who may manage whom: owners manage managers and staff; managers manage staff only. */
 const CAN_MANAGE: Record<MemberRole, readonly MemberRole[]> = {
-  OWNER: ['MANAGER', 'STAFF'],
-  MANAGER: ['STAFF'],
+  OWNER: ['MANAGER', 'STAFF', 'CASHIER', 'COOK'],
+  MANAGER: ['STAFF', 'CASHIER', 'COOK'],
   STAFF: [],
+  CASHIER: [],
+  COOK: [],
 };
 
 @Injectable()

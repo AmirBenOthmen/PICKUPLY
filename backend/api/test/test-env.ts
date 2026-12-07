@@ -25,6 +25,8 @@ export function testEnv(): Record<string, string> & { DATABASE_URL: string } {
     CORS_ORIGINS: 'http://localhost:5173',
     PUBLIC_TRACKING_BASE_URL: 'http://localhost:3000/t',
     SERVICE_FEE: '0',
+    // Existing suites cover remote ordering; counter.e2e-spec.ts turns it off (D-068).
+    REMOTE_ORDERING_ENABLED: 'true',
     LOG_LEVEL: 'error',
     PUSH_ENABLED: 'false',
     PUBLIC_API_URL: 'http://localhost:3000',

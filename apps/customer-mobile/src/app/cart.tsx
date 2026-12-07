@@ -1,6 +1,6 @@
 import { Button, Card, EmptyState, IconButton, QuantityStepper, Text } from '@pickuply/ui-native';
 import { router } from 'expo-router';
-import { ShoppingBag, X } from 'lucide-react-native';
+import { ShoppingBag, Store, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, TextInput, View } from 'react-native';
@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodImage } from '../components/image';
 import { useAuth } from '../lib/auth';
 import { cartEstimate, useCart } from '../lib/cart';
+import { useRemoteOrdering } from '../lib/queries';
 import { errorMessage } from '../lib/errors';
 import { useFormat } from '../lib/format';
 import { Totals, useCartQuote } from '../components/cart-summary';
@@ -20,7 +21,24 @@ export default function CartScreen() {
   const { lines, restaurant, promoCode, setQuantity, setPromo } = useCart();
   const signedIn = useAuth((s) => s.status === 'signedIn');
   const quote = useCartQuote();
+  const remoteOrdering = useRemoteOrdering();
   const [promoInput, setPromoInput] = useState(promoCode ?? '');
+
+  if (!remoteOrdering) {
+    return (
+      <View className="flex-1 justify-center bg-background" style={{ paddingTop: insets.top }}>
+        <EmptyState
+          icon={Store}
+          title={t('counter.title')}
+          message={t('counter.body')}
+          actionLabel={t('cart.browse')}
+          onAction={() => {
+            router.replace('/(tabs)/search');
+          }}
+        />
+      </View>
+    );
+  }
 
   if (!restaurant || lines.length === 0) {
     return (

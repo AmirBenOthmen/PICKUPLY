@@ -9,7 +9,7 @@ import {
 } from '@pickuply/ui-native';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, X } from 'lucide-react-native';
+import { Check, Store, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, TextInput, View } from 'react-native';
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodImage } from '../../components/image';
 import { useCart } from '../../lib/cart';
 import { useFormat } from '../../lib/format';
-import { useMenu, useRestaurant } from '../../lib/queries';
+import { useMenu, useRemoteOrdering, useRestaurant } from '../../lib/queries';
 
 function groupHint(t: ReturnType<typeof useTranslation>['t'], min: number, max: number): string {
   if (min === max) return t('product.chooseExactly', { count: min });
@@ -82,6 +82,8 @@ export default function ProductSheet() {
     [menu.data, id],
   );
   const cart = useCart();
+  const remoteOrdering = useRemoteOrdering();
+  const { colors } = useTheme();
 
   const [variantId, setVariantId] = useState<string | undefined>(undefined);
   const [extras, setExtras] = useState<Record<string, string[]>>({});
@@ -256,19 +258,33 @@ export default function ProductSheet() {
         className="absolute bottom-0 w-full flex-row items-center gap-3 border-t border-border bg-surface px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
-        <QuantityStepper
-          value={quantity}
-          onChange={setQuantity}
-          min={1}
-          labels={{ decrease: t('common.decrease'), increase: t('common.increase') }}
-        />
-        <View className="flex-1">
-          <Button
-            label={t('product.add', { price: money(unitPrice * quantity, currency) })}
-            disabled={missing}
-            onPress={add}
-          />
-        </View>
+        {remoteOrdering ? (
+          <>
+            <QuantityStepper
+              value={quantity}
+              onChange={setQuantity}
+              min={1}
+              labels={{ decrease: t('common.decrease'), increase: t('common.increase') }}
+            />
+            <View className="flex-1">
+              <Button
+                label={t('product.add', { price: money(unitPrice * quantity, currency) })}
+                disabled={missing}
+                onPress={add}
+              />
+            </View>
+          </>
+        ) : (
+          <View className="flex-1 flex-row items-center gap-3 py-1">
+            <Store size={22} color={colors.primaryText} />
+            <View className="flex-1">
+              <Text variant="label">{money(unitPrice, currency)}</Text>
+              <Text variant="caption" tone="secondary">
+                {t('counter.orderAtTill')}
+              </Text>
+            </View>
+          </View>
+        )}
       </View>
     </View>
   );

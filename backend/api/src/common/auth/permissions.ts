@@ -12,7 +12,12 @@ export const Permission = {
   MENU_AVAILABILITY: 'menu.availability',
   EMPLOYEE_MANAGE: 'employee.manage',
   ORDER_VIEW: 'order.view',
+  /** Kitchen: accept, prepare, mark ready, cancel, line statuses. */
   ORDER_MANAGE: 'order.manage',
+  /** Till: enter and cash in counter orders (D-068). */
+  ORDER_SELL: 'order.sell',
+  /** Hand a ready order over to the customer (READY → COMPLETED, pickup scan). */
+  ORDER_HANDOVER: 'order.handover',
   ANALYTICS_VIEW: 'analytics.view',
   PROMOTION_MANAGE: 'promotion.manage',
   SUBSCRIPTION_MANAGE: 'subscription.manage',
@@ -27,8 +32,23 @@ export const ROLE_PERMISSIONS: Readonly<Record<MemberRole, readonly Permission[]
   STAFF: [
     Permission.ORDER_VIEW,
     Permission.ORDER_MANAGE,
+    Permission.ORDER_SELL,
+    Permission.ORDER_HANDOVER,
     Permission.MENU_AVAILABILITY,
     Permission.ANALYTICS_VIEW,
+  ],
+  // D-070: the till and the kitchen as separate jobs.
+  CASHIER: [
+    Permission.ORDER_VIEW,
+    Permission.ORDER_SELL,
+    Permission.ORDER_HANDOVER,
+    Permission.ANALYTICS_VIEW,
+  ],
+  COOK: [
+    Permission.ORDER_VIEW,
+    Permission.ORDER_MANAGE,
+    Permission.ORDER_HANDOVER,
+    Permission.MENU_AVAILABILITY,
   ],
 };
 

@@ -102,7 +102,32 @@ Read this file at the start of every session. Update it at the end of every phas
   - `chore/release-v0.1.0`: full verification, security review update, CHANGELOG, release
 - Tests at v0.1.0: 194 unit (API 47, design tokens 71, validation 13, api-client 6, shared types 5,
   dashboard 14, customer 23, staff 15) + 25 API e2e + 51 Playwright; both Android bundles build
-- **Released:** `main` = v0.1.0 (tag `v0.1.0`)
+- **Released:** `main` = v0.2.0 (tag `v0.2.0`): counter mode, table QR tracking with ready alert,
+  kitchen line statuses, printable till ticket, cashier and cook roles. Previous: v0.1.0
+- `feature/counter-ordering` (D-068, owner request): counter mode by default — the cashier enters
+  and cashes in the order on the new **Till** tab of the staff app (replaces the QR scanner), the
+  customer gets the ticket number, scans the table QR (`/b/<branchId>`, printable poster from the
+  dashboard branch card) and types the number to follow the order on the web tracking page. App
+  ordering behind `REMOTE_ORDERING_ENABLED` (off): the customer app becomes a menu. Migration
+  `counter_orders` (`Order.channel`, `cashierId`, nullable `customerId`). Tests: +7 API e2e,
+  +2 validation, +5 staff
+- `feature/cashier-cook-roles` (D-070, owner request): CASHIER (till, receipt, hand-over, today; board
+  read-only) and COOK (kitchen, line statuses, hand-over, menu availability) roles next to STAFF.
+  New permissions `order.sell` and `order.handover`; dashboard team page offers both roles; staff
+  app hides the tabs a role cannot use and opens the till for cashiers; role shown in Settings.
+  Migration `cashier_cook_roles`; demo accounts `cashier@` and `cook@pickuply.dev`. Tests: +4 API
+  e2e, +5 staff
+- `feature/kitchen-item-status` (D-069, owner request): each line of an order has its own kitchen
+  status (Waiting → Preparing → Ready, one tap per line on the board and the order screen; tap on
+  Ready = undo). The order starts with its first line and is ready with its last one. The table
+  tracking page lists each line with its status. Till: category chips, accent-insensitive search,
+  remark per line ("sans oignon") shown to the cook, printable 80 mm ticket with the table QR
+  (`GET /staff/orders/:id/receipt`, expo-print). Migration `order_item_status`. Tests: +2 shared
+  types, +4 API e2e, +4 staff
+- `feature/table-ready-alert`: the table tracking page updates in place and, after the customer
+  taps "Me prévenir quand c’est prêt", rings, vibrates and blinks the tab title when the order is
+  READY (screen kept awake when the browser allows it). No app and no permission prompt. The CSP no
+  longer sends `upgrade-insecure-requests` outside production (it broke the number form on http LAN)
 
 ## In progress
 
@@ -115,6 +140,16 @@ Read this file at the start of every session. Update it at the end of every phas
   (reference data is French only), Maestro flows on a development build.
 
 ## Blocked / needs the user
+
+- Counter mode: print the table posters (dashboard → Restaurant → branch → "QR code des tables")
+  once `PUBLIC_API_URL` points to the final public address; ticket printing (thermal printer) is
+  not implemented — the till shows the number on screen.
+- Counter mode: notifications with the phone locked or the browser closed need Web Push (HTTPS
+  domain + VAPID keys; on iPhone only once the page is added to the home screen). Not implemented:
+  today the customer must keep the tracking page open.
+- Till ticket: printing goes through the tablet print service (Wi-Fi/Bluetooth printer supported by
+  Android/iOS printing). Direct ESC/POS thermal printers need a development build and a driver;
+  not done.
 
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
 - Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun

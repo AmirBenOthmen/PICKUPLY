@@ -1,6 +1,11 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
+  counterOrderSchema,
+  type CounterOrderInput,
+  orderItemStatusSchema,
+  type OrderItemStatusInput,
   orderListQuerySchema,
   type OrderListQuery,
   orderTransitionSchema,
@@ -14,8 +19,10 @@ import { CurrentUser } from '../../common/auth/decorators.js';
 import { ApiZodBody, ApiZodQuery } from '../../common/http/openapi.js';
 import { ZodPipe } from '../../common/http/zod.pipe.js';
 import { uuid } from '../../common/util/params.js';
+import { pickLang } from '../tracking-page/render.js';
 import { OrdersService } from './orders.service.js';
 
+const idempotencyKey = z.string().trim().min(8).max(100).optional();
 const statsQuery = z.object({ date: z.iso.date().optional() });
 
 @ApiTags('orders (staff)')
@@ -34,6 +41,24 @@ export class StaffOrdersController {
     return this.orders.listForBranch(user, bid, query);
   }
 
+  /** Till: the cashier enters a walk-in order, takes the payment and prints the ticket (D-068). */
+  @Post('branches/:bid/orders')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description: 'Unique per sale; retries return the same order',
+  })
+  @ApiZodBody(counterOrderSchema)
+  createCounter(
+    @CurrentUser() user: AuthUser,
+    @Param('bid', uuid()) bid: string,
+    @Body(new ZodPipe(counterOrderSchema)) body: CounterOrderInput,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.orders.createCounter(user, bid, body, new ZodPipe(idempotencyKey).transform(key));
+  }
+
   @Get('orders/:id')
   get(@CurrentUser() user: AuthUser, @Param('id', uuid()) id: string) {
     return this.orders.getForStaff(user, id);
@@ -48,6 +73,29 @@ export class StaffOrdersController {
     @Body(new ZodPipe(orderTransitionSchema)) body: OrderTransitionInput,
   ) {
     return this.orders.transition(user, id, body);
+  }
+
+  /** Kitchen progress of one line; the order follows its lines (D-069). */
+  @Post('orders/:id/items/:itemId/status')
+  @HttpCode(200)
+  @ApiZodBody(orderItemStatusSchema)
+  itemStatus(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuid()) id: string,
+    @Param('itemId', uuid()) itemId: string,
+    @Body(new ZodPipe(orderItemStatusSchema)) body: OrderItemStatusInput,
+  ) {
+    return this.orders.setItemStatus(user, id, itemId, body);
+  }
+
+  /** Customer ticket as printable HTML (80 mm), with the table QR code (D-069). */
+  @Get('orders/:id/receipt')
+  receipt(
+    @CurrentUser() user: AuthUser,
+    @Param('id', uuid()) id: string,
+    @Headers('accept-language') acceptLanguage: string | undefined,
+  ) {
+    return this.orders.receipt(user, id, pickLang(acceptLanguage));
   }
 
   @Post('branches/:bid/pickups')

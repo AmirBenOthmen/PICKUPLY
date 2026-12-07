@@ -1,5 +1,7 @@
 import type {
   MemberRole,
+  OrderChannel,
+  OrderItemStatus,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
@@ -212,11 +214,16 @@ export interface OrderItemView {
   quantity: number;
   lineTotal: number;
   notes: string | null;
+  /** Kitchen progress of this line (D-069). */
+  status: OrderItemStatus;
+  statusChangedAt: string | null;
 }
 
 export interface OrderView {
   id: string;
   number: string;
+  /** APP = remote order from the customer app; COUNTER = entered and paid at the till. */
+  channel: OrderChannel;
   status: OrderStatus;
   version: number;
   restaurant: { id: string; name: string; slug: string; logoUrl: string | null };
@@ -257,8 +264,8 @@ export interface OrderView {
   review: { rating: number; comment: string | null } | null;
   /** Customer audience only. */
   tracking?: { token: string; url: string } | null;
-  /** Staff audience only. */
-  customer?: { firstName: string; lastInitial: string; phone: string | null };
+  /** Staff audience only; null for counter orders (walk-in customer). */
+  customer?: { firstName: string; lastInitial: string; phone: string | null } | null;
 }
 
 export interface OrderSummary {
@@ -274,6 +281,13 @@ export interface OrderSummary {
   itemCount: number;
   summary: string;
   rating: number | null;
+}
+
+export interface TrackingItem {
+  name: string;
+  variantName: string | null;
+  quantity: number;
+  status: OrderItemStatus;
 }
 
 export interface TrackingView {
@@ -292,9 +306,25 @@ export interface TrackingView {
     latitude: number;
     longitude: number;
   };
+  channel: OrderChannel;
   timeline: { status: OrderStatus; at: string }[];
   itemCount: number;
+  /** Lines and their kitchen progress: product names only, no personal data (D-069). */
+  items: TrackingItem[];
   pickupInstructions: string;
+}
+
+/** Public, per-branch lookup behind the table QR code (D-068). */
+export interface BranchPublicInfo {
+  id: string;
+  name: string;
+  restaurant: { name: string; logoUrl: string | null };
+}
+
+/** Client feature switches published by the API. */
+export interface PublicConfig {
+  /** False when customers order at the till instead of from the app (D-068). */
+  remoteOrdering: boolean;
 }
 
 export interface Favorites {

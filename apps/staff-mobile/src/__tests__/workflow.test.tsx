@@ -26,6 +26,7 @@ describe('kitchen workflow', () => {
 const order = (over: Partial<OrderView> = {}): OrderView => ({
   id: 'o1',
   number: '042',
+  channel: 'APP',
   status: 'PREPARING',
   version: 2,
   restaurant: { id: 'r', name: 'Dar El Lablabi', slug: 'dar', logoUrl: null },
@@ -50,6 +51,8 @@ const order = (over: Partial<OrderView> = {}): OrderView => ({
       quantity: 2,
       lineTotal: 13600,
       notes: 'Sans piment',
+      status: 'PREPARING',
+      statusChangedAt: null,
     },
   ],
   currency: 'TND',
@@ -107,5 +110,89 @@ describe('Ticket', () => {
       order({ estimatedReadyAt: new Date(Date.now() - 8 * 60_000).toISOString() }),
     );
     expect(screen.getByText('En retard')).toBeTruthy();
+  });
+
+  const twoLines = (over: Partial<OrderView> = {}) => {
+    const base = order(over);
+    const first = base.items[0];
+    if (!first) throw new Error('fixture');
+    return {
+      ...base,
+      items: [
+        { ...first, status: 'READY' as const },
+        {
+          ...first,
+          id: 'i2',
+          productName: 'Thé',
+          variantName: null,
+          notes: null,
+          status: 'PENDING' as const,
+        },
+      ],
+    };
+  };
+
+  it('gives each line of a multi-item order its own status button (D-069)', async () => {
+    const onItem = jest.fn();
+    await render(
+      <ThemeProvider>
+        <Ticket
+          order={twoLines()}
+          now={Date.now()}
+          busy={false}
+          onAdvance={jest.fn()}
+          onReject={jest.fn()}
+          onItem={onItem}
+        />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText('1/2 articles prêts')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Statut : En attente' }));
+    expect(onItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'o1' }), 'i2', 'PREPARING');
+    // Tapping a ready line undoes it.
+    await fireEvent.press(screen.getByRole('button', { name: 'Statut : Prêt' }));
+    expect(onItem).toHaveBeenLastCalledWith(expect.anything(), 'i1', 'PREPARING');
+  });
+
+  it('shows a cashier the kitchen read-only, with only the hand-over button (D-070)', async () => {
+    const onItem = jest.fn();
+    const onAdvance = jest.fn();
+    await render(
+      <ThemeProvider>
+        <Ticket
+          order={twoLines()}
+          now={Date.now()}
+          busy={false}
+          onAdvance={onAdvance}
+          onReject={jest.fn()}
+          onItem={onItem}
+          canCook={false}
+        />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByRole('button', { name: 'Marquer prête' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Statut : En attente' }));
+    expect(onItem).not.toHaveBeenCalled();
+  });
+
+  it('keeps single-line orders simple and locks lines once the order is ready', async () => {
+    await renderTicket(order());
+    expect(screen.queryByText(/articles prêts/)).toBeNull();
+
+    const onItem = jest.fn();
+    await render(
+      <ThemeProvider>
+        <Ticket
+          order={twoLines({ status: 'READY' })}
+          now={Date.now()}
+          busy={false}
+          onAdvance={jest.fn()}
+          onReject={jest.fn()}
+          onItem={onItem}
+        />
+      </ThemeProvider>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Statut : En attente' }));
+    expect(onItem).not.toHaveBeenCalled();
   });
 });

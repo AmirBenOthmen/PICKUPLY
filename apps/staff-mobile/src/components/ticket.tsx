@@ -1,10 +1,16 @@
-import type { OrderStatus, OrderView } from '@pickuply/shared-types';
+import {
+  ITEM_EDITABLE_ORDER_STATUSES,
+  type OrderItemStatus,
+  type OrderStatus,
+  type OrderView,
+} from '@pickuply/shared-types';
 import { Badge, Button, Card, PressableScale, Text, useTheme } from '@pickuply/ui-native';
 import { router } from 'expo-router';
 import { MessageSquareText, Timer } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { LineStatus } from './line-status';
 
 /** Next action per status: the one big button a cook needs. */
 export const NEXT: Partial<
@@ -41,12 +47,24 @@ export function Ticket({
   busy,
   onAdvance,
   onReject,
+  busyItemId = null,
+  onItem,
+  canCook = true,
+  canHandOver = true,
 }: {
   order: OrderView;
   now: number;
   busy: boolean;
   onAdvance: (o: OrderView) => void;
   onReject: (o: OrderView) => void;
+  /** Line being saved (spinner on its status button). */
+  busyItemId?: string | null;
+  /** Kitchen progress per line (D-069); shown when the order has several lines. */
+  onItem?: (o: OrderView, itemId: string, to: OrderItemStatus) => void;
+  /** Kitchen actions (D-070): a cashier sees the board read-only. */
+  canCook?: boolean;
+  /** Hand-over of ready orders (cashier and cook). */
+  canHandOver?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -55,8 +73,12 @@ export function Ticket({
       ? (now - new Date(order.estimatedReadyAt).getTime()) / 60_000
       : -1;
   const level = lateBy > 5 ? 'danger' : lateBy > 0 ? 'warning' : 'default';
-  const next = NEXT[order.status];
+  const step = NEXT[order.status];
+  const next = step && (step.to === 'COMPLETED' ? canHandOver : canCook) ? step : undefined;
   const count = order.items.reduce((s, i) => s + i.quantity, 0);
+  const perLine = Boolean(onItem) && order.items.length > 1 && order.status !== 'PENDING';
+  const editable = canCook && ITEM_EDITABLE_ORDER_STATUSES.includes(order.status);
+  const ready = order.items.filter((i) => i.status === 'READY').length;
 
   return (
     <Card
@@ -74,9 +96,18 @@ export function Ticket({
           <View>
             <Text variant="timer">#{order.number}</Text>
             <Text variant="caption" tone="secondary">
-              {order.customer ? `${order.customer.firstName} ${order.customer.lastInitial}.` : ''} ·{' '}
-              {t('board.items', { count })}
+              {order.channel === 'COUNTER'
+                ? t('board.counter')
+                : order.customer
+                  ? `${order.customer.firstName} ${order.customer.lastInitial}.`
+                  : ''}{' '}
+              · {t('board.items', { count })}
             </Text>
+            {perLine ? (
+              <Text variant="caption" tone={ready === order.items.length ? 'success' : 'secondary'}>
+                {t('kitchen.progress', { ready, total: order.items.length })}
+              </Text>
+            ) : null}
           </View>
           <View className="items-end gap-1">
             <View className="flex-row items-center gap-1">
@@ -94,7 +125,7 @@ export function Ticket({
         </View>
         <View className="gap-2">
           {order.items.map((i) => (
-            <View key={i.id} className="flex-row gap-2">
+            <View key={i.id} className="flex-row items-center gap-2">
               <Text variant="h3" tone="primary" className="w-9">
                 {i.quantity}×
               </Text>
@@ -114,6 +145,16 @@ export function Ticket({
                   </Text>
                 ) : null}
               </View>
+              {perLine && onItem ? (
+                <LineStatus
+                  status={i.status}
+                  editable={editable}
+                  busy={busyItemId === i.id}
+                  onChange={(to) => {
+                    onItem(order, i.id, to);
+                  }}
+                />
+              ) : null}
             </View>
           ))}
         </View>

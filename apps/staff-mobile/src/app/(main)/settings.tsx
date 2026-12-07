@@ -10,12 +10,14 @@ import { Screen } from '../../components/screen';
 import { applyLanguage, resolveLanguage } from '../../i18n';
 import { useAuth } from '../../lib/auth';
 import { type LanguagePreference, usePreferences } from '../../lib/preferences';
+import { useAbilities } from '../../lib/roles';
 
 export default function Settings() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const prefs = usePreferences();
   const { user, signOut } = useAuth();
+  const can = useAbilities();
   const [rtl, setRtl] = useState(false);
   const setLanguage = (l: LanguagePreference) => {
     prefs.setLanguage(l);
@@ -36,6 +38,11 @@ export default function Settings() {
             {user ? (
               <Text variant="caption" tone="secondary">
                 {user.firstName} {user.lastName} · {user.email}
+              </Text>
+            ) : null}
+            {user ? (
+              <Text variant="label" tone="primary">
+                {t(`roles.${can.role}`)}
               </Text>
             ) : null}
           </View>

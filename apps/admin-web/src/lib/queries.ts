@@ -36,7 +36,7 @@ export interface ManagedRestaurant {
   status: 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED';
   ratingAvg: number;
   ratingCount: number;
-  myRole: 'OWNER' | 'MANAGER' | 'STAFF';
+  myRole: 'OWNER' | 'MANAGER' | 'STAFF' | 'CASHIER' | 'COOK';
   cuisines: { id: string; slug: string; name: string }[];
   subscription: {
     status: string;

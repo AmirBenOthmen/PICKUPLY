@@ -30,14 +30,19 @@ export const PlatformRole = {
 export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole];
 export const PLATFORM_ROLES = values('USER', 'SUPER_ADMIN');
 
-/** Role of a user inside one restaurant. */
+/**
+ * Role of a user inside one restaurant. STAFF does both till and kitchen; CASHIER only the till,
+ * COOK only the kitchen (D-070).
+ */
 export const MemberRole = {
   OWNER: 'OWNER',
   MANAGER: 'MANAGER',
   STAFF: 'STAFF',
+  CASHIER: 'CASHIER',
+  COOK: 'COOK',
 } as const;
 export type MemberRole = (typeof MemberRole)[keyof typeof MemberRole];
-export const MEMBER_ROLES = values('OWNER', 'MANAGER', 'STAFF');
+export const MEMBER_ROLES = values('OWNER', 'MANAGER', 'STAFF', 'CASHIER', 'COOK');
 
 export const UserStatus = { ACTIVE: 'ACTIVE', SUSPENDED: 'SUSPENDED' } as const;
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
@@ -50,6 +55,11 @@ export const RestaurantStatus = {
 } as const;
 export type RestaurantStatus = (typeof RestaurantStatus)[keyof typeof RestaurantStatus];
 export const RESTAURANT_STATUSES = values('PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED');
+
+/** Where an order was placed: the customer app (remote) or the till (counter, D-068). */
+export const OrderChannel = { APP: 'APP', COUNTER: 'COUNTER' } as const;
+export type OrderChannel = (typeof OrderChannel)[keyof typeof OrderChannel];
+export const ORDER_CHANNELS = values('APP', 'COUNTER');
 
 export const PaymentMethod = { CASH_ON_PICKUP: 'CASH_ON_PICKUP', ONLINE: 'ONLINE' } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
@@ -85,3 +95,12 @@ export const LoyaltyTransactionType = { EARN: 'EARN', REDEEM: 'REDEEM', ADJUST: 
 export type LoyaltyTransactionType =
   (typeof LoyaltyTransactionType)[keyof typeof LoyaltyTransactionType];
 export const LOYALTY_TRANSACTION_TYPES = values('EARN', 'REDEEM', 'ADJUST');
+
+/** Kitchen progress of one order line (D-069). The order status follows the lines. */
+export const OrderItemStatus = {
+  PENDING: 'PENDING',
+  PREPARING: 'PREPARING',
+  READY: 'READY',
+} as const;
+export type OrderItemStatus = (typeof OrderItemStatus)[keyof typeof OrderItemStatus];
+export const ORDER_ITEM_STATUSES = values('PENDING', 'PREPARING', 'READY');

@@ -37,9 +37,13 @@ import { useParams } from 'react-router';
 import { toast } from 'sonner';
 import { apiErrorMessage } from '@/lib/errors';
 
+/** Roles a team member can have (D-070): STAFF does till and kitchen; CASHIER and COOK one each. */
+type EmployeeRole = 'MANAGER' | 'STAFF' | 'CASHIER' | 'COOK';
+const JOB_ROLES = ['STAFF', 'CASHIER', 'COOK'] as const;
+
 interface Member {
   id: string;
-  role: 'OWNER' | 'MANAGER' | 'STAFF';
+  role: 'OWNER' | EmployeeRole;
   active: boolean;
   user: { id: string; email: string; firstName: string; lastName: string };
   branches: { id: string; name: string }[];
@@ -60,7 +64,7 @@ export default function Team() {
       email: '',
       firstName: '',
       lastName: '',
-      role: 'STAFF' as 'MANAGER' | 'STAFF',
+      role: 'STAFF' as EmployeeRole,
       branchId: 'all',
     },
   });
@@ -148,12 +152,16 @@ export default function Team() {
                         update.mutate({ id: m.id, body: { role } });
                       }}
                     >
-                      <SelectTrigger className="h-8 w-36" aria-label={t('team.role')}>
+                      <SelectTrigger className="h-8 w-52" aria-label={t('team.role')}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="MANAGER">{t('team.roles.MANAGER')}</SelectItem>
-                        <SelectItem value="STAFF">{t('team.roles.STAFF')}</SelectItem>
+                        {JOB_ROLES.map((r) => (
+                          <SelectItem key={r} value={r}>
+                            {t(`team.roles.${r}`)}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   )}
@@ -218,7 +226,7 @@ export default function Team() {
                 <Select
                   value={form.watch('role')}
                   onValueChange={(v) => {
-                    form.setValue('role', v as 'MANAGER' | 'STAFF');
+                    form.setValue('role', v as EmployeeRole);
                   }}
                 >
                   <SelectTrigger aria-label={t('team.role')}>
@@ -228,7 +236,11 @@ export default function Team() {
                     {restaurant.data.myRole === 'OWNER' ? (
                       <SelectItem value="MANAGER">{t('team.roles.MANAGER')}</SelectItem>
                     ) : null}
-                    <SelectItem value="STAFF">{t('team.roles.STAFF')}</SelectItem>
+                    {JOB_ROLES.map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {t(`team.roles.${r}`)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

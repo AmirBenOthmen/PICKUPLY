@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  counterOrderSchema,
   createOrderSchema,
   openingHoursSchema,
   orderListQuerySchema,
+  orderNumberSchema,
   productSchema,
   registerSchema,
 } from './index.js';
@@ -108,5 +110,27 @@ describe('admin schemas', () => {
     expect(analyticsQuerySchema.safeParse({ from: '2026-12-10', to: '2026-12-01' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('counter ordering (D-068)', () => {
+  it('normalizes the ticket number typed by the customer', () => {
+    expect(orderNumberSchema.parse('42')).toBe('042');
+    expect(orderNumberSchema.parse(' #007 ')).toBe('007');
+    expect(orderNumberSchema.parse('0')).toBe('000');
+    expect(orderNumberSchema.parse('1234')).toBe('1234');
+    for (const bad of ['', 'abc', '12345', '4 2', '-1', '<b>']) {
+      expect(orderNumberSchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('accepts a till sale without branch, promo code or price', () => {
+    const sale = counterOrderSchema.parse({
+      items: [{ productId: uuid, quantity: 1 }],
+      total: 1,
+      promoCode: 'FREE',
+    });
+    expect(sale).toEqual({ items: [{ productId: uuid, quantity: 1, extraIds: [] }] });
+    expect(counterOrderSchema.safeParse({ items: [] }).success).toBe(false);
   });
 });

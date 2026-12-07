@@ -12,6 +12,9 @@ export default defineConfig({
     proxy: {
       '/v1': 'http://localhost:3000',
       '/uploads': 'http://localhost:3000',
+      // Table QR poster and page (D-068); a regex so SPA routes starting with /b are not proxied.
+      '^/b/[0-9a-f-]{36}(/poster)?$': 'http://localhost:3000',
+      '/t-assets': 'http://localhost:3000',
       '/socket.io': { target: 'http://localhost:3000', ws: true },
     },
   },

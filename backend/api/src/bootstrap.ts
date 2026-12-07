@@ -17,7 +17,17 @@ export function configureApp(app: INestApplication): void {
   // Behind one reverse proxy in production: trust X-Forwarded-For for client IPs / rate limits.
   http.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // Production is HTTPS only. In development, phones open the table page over plain http on
+          // the LAN IP: the browser would upgrade the number form to https:// and hang.
+          upgradeInsecureRequests: env.NODE_ENV === 'production' ? [] : null,
+        },
+      },
+    }),
+  );
   app.use((req: Request & { id?: string }, res: Response, next: NextFunction) => {
     const incoming = req.headers['x-request-id'];
     req.id =
@@ -55,7 +65,7 @@ export function configureApp(app: INestApplication): void {
   );
   app.useWebSocketAdapter(new PickuplyIoAdapter(app, env));
   app.setGlobalPrefix('v1', {
-    exclude: ['health', 't/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
+    exclude: ['health', 't/{*path}', 'b/{*path}', 't-assets/{*path}', '.well-known/{*path}'],
   });
   app.enableShutdownHooks();
 
