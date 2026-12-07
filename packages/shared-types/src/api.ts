@@ -1,6 +1,7 @@
 import type {
   MemberRole,
   OrderChannel,
+  OrderItemStatus,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
@@ -213,6 +214,9 @@ export interface OrderItemView {
   quantity: number;
   lineTotal: number;
   notes: string | null;
+  /** Kitchen progress of this line (D-069). */
+  status: OrderItemStatus;
+  statusChangedAt: string | null;
 }
 
 export interface OrderView {
@@ -279,6 +283,13 @@ export interface OrderSummary {
   rating: number | null;
 }
 
+export interface TrackingItem {
+  name: string;
+  variantName: string | null;
+  quantity: number;
+  status: OrderItemStatus;
+}
+
 export interface TrackingView {
   number: string;
   status: OrderStatus;
@@ -298,6 +309,8 @@ export interface TrackingView {
   channel: OrderChannel;
   timeline: { status: OrderStatus; at: string }[];
   itemCount: number;
+  /** Lines and their kitchen progress: product names only, no personal data (D-069). */
+  items: TrackingItem[];
   pickupInstructions: string;
 }
 
