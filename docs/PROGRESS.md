@@ -110,6 +110,10 @@ Read this file at the start of every session. Update it at the end of every phas
   ordering behind `REMOTE_ORDERING_ENABLED` (off): the customer app becomes a menu. Migration
   `counter_orders` (`Order.channel`, `cashierId`, nullable `customerId`). Tests: +7 API e2e,
   +2 validation, +5 staff
+- `feature/table-ready-alert`: the table tracking page updates in place and, after the customer
+  taps "Me prévenir quand c’est prêt", rings, vibrates and blinks the tab title when the order is
+  READY (screen kept awake when the browser allows it). No app and no permission prompt. The CSP no
+  longer sends `upgrade-insecure-requests` outside production (it broke the number form on http LAN)
 
 ## In progress
 
@@ -126,6 +130,9 @@ Read this file at the start of every session. Update it at the end of every phas
 - Counter mode: print the table posters (dashboard → Restaurant → branch → "QR code des tables")
   once `PUBLIC_API_URL` points to the final public address; ticket printing (thermal printer) is
   not implemented — the till shows the number on screen.
+- Counter mode: notifications with the phone locked or the browser closed need Web Push (HTTPS
+  domain + VAPID keys; on iPhone only once the page is added to the home screen). Not implemented:
+  today the customer must keep the tracking page open.
 
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
 - Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun

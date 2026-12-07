@@ -165,6 +165,9 @@ PENDING ──► CONFIRMED ──► PREPARING ──► READY ──► COMPLE
   data, only the status, the number and the branch.
 - Counter orders have `channel: "COUNTER"`, `customer: null` and `cashierId` set; they get no push
   notifications and no loyalty points. The kitchen board shows them as "Counter".
+- The tracking page (`/t-assets/track.js`) polls every 8 s and swaps in the new page without a
+  reload. An opt-in button (`data-alert`) unlocks sound: on READY or CANCELLED the page beeps,
+  vibrates and blinks its title. It only works while the page is open (no Web Push yet).
 
 ## Realtime (Socket.IO)
 
