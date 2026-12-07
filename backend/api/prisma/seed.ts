@@ -620,6 +620,8 @@ async function main(): Promise<void> {
   const owner = await user('owner@pickuply.dev', 'Karim', 'Ben Salah', { phone: '+21698111222' });
   const manager = await user('manager@pickuply.dev', 'Sonia', 'Gharbi');
   const staff = await user('staff@pickuply.dev', 'Mehdi', 'Jebali');
+  const cashier = await user('cashier@pickuply.dev', 'Salma', 'Trabelsi');
+  const cook = await user('cook@pickuply.dev', 'Karim', 'Mansour');
   const customers = [
     await user('customer@pickuply.dev', 'Amel', 'Bouazizi', { phone: '+21655123456' }),
     await user('nour@example.tn', 'Nour', 'Hammami'),
@@ -654,6 +656,22 @@ async function main(): Promise<void> {
     create: { memberId: staffMember.id, branchId: lafayette.id },
     update: {},
   });
+  // Separate till and kitchen jobs at the same branch (D-070).
+  for (const [member, role] of [
+    [cashier, 'CASHIER'],
+    [cook, 'COOK'],
+  ] as const) {
+    const m = await prisma.restaurantMember.upsert({
+      where: { userId_restaurantId: { userId: member.id, restaurantId: lablabi.id } },
+      create: { userId: member.id, restaurantId: lablabi.id, role },
+      update: { role, active: true },
+    });
+    await prisma.employeeBranch.upsert({
+      where: { memberId_branchId: { memberId: m.id, branchId: lafayette.id } },
+      create: { memberId: m.id, branchId: lafayette.id },
+      update: {},
+    });
+  }
 
   const promotions = [
     {
@@ -913,7 +931,9 @@ Demo accounts (password "${DEMO_PASSWORD}"):
   admin@pickuply.dev     platform super admin
   owner@pickuply.dev     owner of all demo restaurants
   manager@pickuply.dev   manager, Dar El Lablabi
-  staff@pickuply.dev     staff, Dar El Lablabi — Lafayette
+  staff@pickuply.dev     staff (till + kitchen), Dar El Lablabi — Lafayette
+  cashier@pickuply.dev   cashier (till only), Dar El Lablabi — Lafayette
+  cook@pickuply.dev      cook (kitchen only), Dar El Lablabi — Lafayette
   customer@pickuply.dev  customer`);
 }
 

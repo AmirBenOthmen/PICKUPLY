@@ -37,6 +37,8 @@ enum MemberRole {
   OWNER
   MANAGER
   STAFF
+  CASHIER
+  COOK
 }
 
 enum RestaurantStatus {
