@@ -118,6 +118,26 @@ describe('counter ordering and table QR tracking (e2e)', () => {
     expect(page.text).toContain('Gardez votre ticket');
     expect(page.text).toContain(`href="/b/${r.branchId}"`);
     expect(page.text).not.toContain('pickuply://');
+    // Live alert: opt-in button and the state the page was rendered with.
+    expect(page.text).toContain('data-alert');
+    expect(page.text).toMatch(/data-state="CONFIRMED:\d+"/);
+    expect(page.text).toContain('src="/t-assets/track.js"');
+    // Phones open this page over plain http on the LAN in development: no https upgrade.
+    expect(String(page.headers['content-security-policy'])).not.toContain(
+      'upgrade-insecure-requests',
+    );
+
+    for (const to of ['PREPARING', 'READY'])
+      await ctx
+        .api()
+        .post(`/v1/staff/orders/${order.body.id}/transitions`)
+        .set(auth(owner.token))
+        .send({ to })
+        .expect(200);
+    const ready = await ctx.api().get(location).expect(200);
+    expect(ready.text).toContain('class="card ready" role="alert"');
+    expect(ready.text).toContain('Présentez votre ticket au comptoir');
+    expect(ready.text).not.toContain('data-alert');
   });
 
   it('explains unknown and invalid numbers without leaking anything', async () => {
