@@ -1,12 +1,14 @@
 import {
   ACTIVE_ORDER_STATUSES,
   type Menu,
+  type OrderItemStatus,
   type OrderStatus,
   type OrderView,
   type Page,
   type Quote,
 } from '@pickuply/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Print from 'expo-print';
 import { api, ApiError } from './api';
 import { toOrderItems, type TillLine } from './till';
 
@@ -162,6 +164,69 @@ export function useCounterOrder(branchId: string) {
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: keys.board(branchId) });
       void qc.invalidateQueries({ queryKey: keys.stats(branchId) });
+    },
+  });
+}
+
+/**
+ * Kitchen progress of one line (D-069). Optimistic on the board and the order screen; the server
+ * moves the order itself when the first line starts or the last one is ready.
+ */
+export function useItemStatus(branchId: string) {
+  const qc = useQueryClient();
+  const patch = (order: OrderView, itemId: string, to: OrderItemStatus): OrderView => ({
+    ...order,
+    items: order.items.map((i) => (i.id === itemId ? { ...i, status: to } : i)),
+  });
+  return useMutation({
+    mutationFn: ({
+      order,
+      itemId,
+      to,
+    }: {
+      order: OrderView;
+      itemId: string;
+      to: OrderItemStatus;
+    }) =>
+      api<OrderView>(`/staff/orders/${order.id}/items/${itemId}/status`, {
+        method: 'POST',
+        body: { to },
+      }),
+    onMutate: async ({ order, itemId, to }) => {
+      await qc.cancelQueries({ queryKey: keys.board(branchId) });
+      await qc.cancelQueries({ queryKey: keys.order(order.id) });
+      const board = qc.getQueryData<Page<OrderView>>(keys.board(branchId));
+      const single = qc.getQueryData<OrderView>(keys.order(order.id));
+      if (board)
+        qc.setQueryData(keys.board(branchId), {
+          ...board,
+          items: board.items.map((o) => (o.id === order.id ? patch(o, itemId, to) : o)),
+        });
+      if (single) qc.setQueryData(keys.order(order.id), patch(single, itemId, to));
+      return { board, single };
+    },
+    onSuccess: (updated) => {
+      qc.setQueryData(keys.order(updated.id), updated);
+    },
+    onError: (_e, { order }, ctx) => {
+      if (ctx?.board) qc.setQueryData(keys.board(branchId), ctx.board);
+      if (ctx?.single) qc.setQueryData(keys.order(order.id), ctx.single);
+    },
+    onSettled: (_d, _e, { order }) => {
+      void qc.invalidateQueries({ queryKey: keys.board(branchId) });
+      void qc.invalidateQueries({ queryKey: keys.order(order.id) });
+    },
+  });
+}
+
+/** Opens the system print dialog with the customer ticket rendered by the server (D-069). */
+export function usePrintReceipt() {
+  return useMutation({
+    mutationFn: async ({ orderId, lang }: { orderId: string; lang: string }) => {
+      const { html } = await api<{ html: string }>(`/staff/orders/${orderId}/receipt`, {
+        headers: { 'Accept-Language': lang },
+      });
+      await Print.printAsync({ html });
     },
   });
 }

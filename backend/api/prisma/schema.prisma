@@ -496,18 +496,27 @@ model Order {
   @@index([branchId, number])
 }
 
+/// Kitchen progress of one order line (D-069).
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+}
+
 model OrderItem {
-  id          String  @id @default(uuid(7)) @db.Uuid
-  orderId     String  @db.Uuid
-  productId   String  @db.Uuid
-  variantId   String? @db.Uuid
-  productName String
-  variantName String?
+  id              String          @id @default(uuid(7)) @db.Uuid
+  orderId         String          @db.Uuid
+  productId       String          @db.Uuid
+  variantId       String?         @db.Uuid
+  productName     String
+  variantName     String?
   /// Unit price including variant and extras, minor units.
-  unitPrice   Int
-  quantity    Int
-  lineTotal   Int
-  notes       String?
+  unitPrice       Int
+  quantity        Int
+  lineTotal       Int
+  notes           String?
+  status          OrderItemStatus @default(PENDING)
+  statusChangedAt DateTime?
 
   order   Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product          @relation(fields: [productId], references: [id])

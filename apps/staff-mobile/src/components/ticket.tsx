@@ -1,10 +1,16 @@
-import type { OrderStatus, OrderView } from '@pickuply/shared-types';
+import {
+  ITEM_EDITABLE_ORDER_STATUSES,
+  type OrderItemStatus,
+  type OrderStatus,
+  type OrderView,
+} from '@pickuply/shared-types';
 import { Badge, Button, Card, PressableScale, Text, useTheme } from '@pickuply/ui-native';
 import { router } from 'expo-router';
 import { MessageSquareText, Timer } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { LineStatus } from './line-status';
 
 /** Next action per status: the one big button a cook needs. */
 export const NEXT: Partial<
@@ -41,12 +47,18 @@ export function Ticket({
   busy,
   onAdvance,
   onReject,
+  busyItemId = null,
+  onItem,
 }: {
   order: OrderView;
   now: number;
   busy: boolean;
   onAdvance: (o: OrderView) => void;
   onReject: (o: OrderView) => void;
+  /** Line being saved (spinner on its status button). */
+  busyItemId?: string | null;
+  /** Kitchen progress per line (D-069); shown when the order has several lines. */
+  onItem?: (o: OrderView, itemId: string, to: OrderItemStatus) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -57,6 +69,9 @@ export function Ticket({
   const level = lateBy > 5 ? 'danger' : lateBy > 0 ? 'warning' : 'default';
   const next = NEXT[order.status];
   const count = order.items.reduce((s, i) => s + i.quantity, 0);
+  const perLine = Boolean(onItem) && order.items.length > 1 && order.status !== 'PENDING';
+  const editable = ITEM_EDITABLE_ORDER_STATUSES.includes(order.status);
+  const ready = order.items.filter((i) => i.status === 'READY').length;
 
   return (
     <Card
@@ -81,6 +96,11 @@ export function Ticket({
                   : ''}{' '}
               · {t('board.items', { count })}
             </Text>
+            {perLine ? (
+              <Text variant="caption" tone={ready === order.items.length ? 'success' : 'secondary'}>
+                {t('kitchen.progress', { ready, total: order.items.length })}
+              </Text>
+            ) : null}
           </View>
           <View className="items-end gap-1">
             <View className="flex-row items-center gap-1">
@@ -98,7 +118,7 @@ export function Ticket({
         </View>
         <View className="gap-2">
           {order.items.map((i) => (
-            <View key={i.id} className="flex-row gap-2">
+            <View key={i.id} className="flex-row items-center gap-2">
               <Text variant="h3" tone="primary" className="w-9">
                 {i.quantity}×
               </Text>
@@ -118,6 +138,16 @@ export function Ticket({
                   </Text>
                 ) : null}
               </View>
+              {perLine && onItem ? (
+                <LineStatus
+                  status={i.status}
+                  editable={editable}
+                  busy={busyItemId === i.id}
+                  onChange={(to) => {
+                    onItem(order, i.id, to);
+                  }}
+                />
+              ) : null}
             </View>
           ))}
         </View>

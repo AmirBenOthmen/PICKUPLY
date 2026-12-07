@@ -15,14 +15,18 @@ export interface TillLine {
   extraNames: string[];
   unitPrice: number;
   quantity: number;
+  /** Cashier's remark for the kitchen ("sans oignon"), D-069. */
+  notes?: string;
 }
 
 export type TillAction =
   | { type: 'add'; line: Omit<TillLine, 'key'> }
   | { type: 'setQuantity'; key: string; quantity: number }
+  | { type: 'setNotes'; key: string; notes: string }
   | { type: 'clear' };
 
 export const MAX_QUANTITY = 50;
+export const MAX_NOTES = 200;
 
 export const lineKey = (l: Pick<TillLine, 'productId' | 'variantId' | 'extraIds'>) =>
   [l.productId, l.variantId ?? '', [...l.extraIds].sort().join('+')].join('|');
@@ -30,17 +34,24 @@ export const lineKey = (l: Pick<TillLine, 'productId' | 'variantId' | 'extraIds'
 export function tillReducer(lines: TillLine[], action: TillAction): TillLine[] {
   switch (action.type) {
     case 'add': {
-      const key = lineKey(action.line);
-      const existing = lines.find((l) => l.key === key);
+      const base = lineKey(action.line);
+      // Same choices add up, except on a line with a remark: "1 sans oignon + 1 normal".
+      const existing = lines.find((l) => lineKey(l) === base && !l.notes);
       if (existing) {
         return lines.map((l) =>
-          l.key === key
+          l.key === existing.key
             ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + action.line.quantity) }
             : l,
         );
       }
+      let key = base;
+      for (let n = 2; lines.some((l) => l.key === key); n++) key = `${base}~${String(n)}`;
       return [...lines, { ...action.line, key }];
     }
+    case 'setNotes':
+      return lines.map((l) =>
+        l.key === action.key ? { ...l, notes: action.notes.slice(0, MAX_NOTES) } : l,
+      );
     case 'setQuantity':
       return action.quantity <= 0
         ? lines.filter((l) => l.key !== action.key)
@@ -59,7 +70,21 @@ export const toOrderItems = (lines: TillLine[]) =>
     ...(l.variantId ? { variantId: l.variantId } : {}),
     extraIds: l.extraIds,
     quantity: l.quantity,
+    ...(l.notes?.trim() ? { notes: l.notes.trim() } : {}),
   }));
+
+/** Case- and accent-insensitive product search ("brik" finds "Brik à l'œuf"). */
+export const normalize = (v: string) =>
+  v
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+export const matchesSearch = (p: Pick<MenuProduct, 'name' | 'description'>, query: string) => {
+  const q = normalize(query);
+  return q === '' || normalize(`${p.name} ${p.description ?? ''}`).includes(q);
+};
 
 export const itemCount = (lines: TillLine[]) => lines.reduce((s, l) => s + l.quantity, 0);
 

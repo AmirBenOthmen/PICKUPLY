@@ -1,4 +1,4 @@
-import { ORDER_STATUSES, PAYMENT_METHODS } from '@pickuply/shared-types';
+import { ORDER_ITEM_STATUSES, ORDER_STATUSES, PAYMENT_METHODS } from '@pickuply/shared-types';
 import { z } from 'zod';
 import { idSchema, paginationSchema } from './common.js';
 
@@ -50,6 +50,14 @@ export const orderTransitionSchema = z.object({
   expectedVersion: z.number().int().min(0).optional(),
 });
 export type OrderTransitionInput = z.infer<typeof orderTransitionSchema>;
+
+/** Kitchen progress of one order line (D-069). */
+export const orderItemStatusSchema = z.object({
+  to: z.enum(ORDER_ITEM_STATUSES),
+  /** Optimistic concurrency: the order version the client last saw. */
+  expectedVersion: z.number().int().min(0).optional(),
+});
+export type OrderItemStatusInput = z.infer<typeof orderItemStatusSchema>;
 
 export const cancelOrderSchema = z.object({
   reason: z.string().trim().max(300).optional(),

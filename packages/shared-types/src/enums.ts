@@ -90,3 +90,12 @@ export const LoyaltyTransactionType = { EARN: 'EARN', REDEEM: 'REDEEM', ADJUST: 
 export type LoyaltyTransactionType =
   (typeof LoyaltyTransactionType)[keyof typeof LoyaltyTransactionType];
 export const LOYALTY_TRANSACTION_TYPES = values('EARN', 'REDEEM', 'ADJUST');
+
+/** Kitchen progress of one order line (D-069). The order status follows the lines. */
+export const OrderItemStatus = {
+  PENDING: 'PENDING',
+  PREPARING: 'PREPARING',
+  READY: 'READY',
+} as const;
+export type OrderItemStatus = (typeof OrderItemStatus)[keyof typeof OrderItemStatus];
+export const ORDER_ITEM_STATUSES = values('PENDING', 'PREPARING', 'READY');

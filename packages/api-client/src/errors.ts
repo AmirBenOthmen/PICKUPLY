@@ -71,6 +71,7 @@ export const ERROR_MESSAGES: Record<ErrorLanguage, Record<MessageKey, string>> =
     REMOTE_ORDERING_DISABLED:
       'La commande depuis l’application n’est pas disponible : commandez à la caisse.',
     ORDER_NUMBER_NOT_FOUND: 'Aucune commande avec ce numéro aujourd’hui.',
+    ORDER_ITEM_LOCKED: 'Les articles ne peuvent plus changer : la commande est prête ou terminée.',
     NETWORK_ERROR: 'Pas de connexion. Vérifiez votre réseau.',
     UNKNOWN: 'Une erreur est survenue. Réessayez.',
   },
@@ -134,6 +135,7 @@ export const ERROR_MESSAGES: Record<ErrorLanguage, Record<MessageKey, string>> =
     INVALID_TRACKING_TOKEN: 'This code is not valid.',
     REMOTE_ORDERING_DISABLED: 'Ordering from the app is not available: please order at the till.',
     ORDER_NUMBER_NOT_FOUND: 'No order with this number today.',
+    ORDER_ITEM_LOCKED: 'Items can no longer change: the order is ready or finished.',
     NETWORK_ERROR: 'No connection. Please check your network.',
     UNKNOWN: 'Something went wrong. Please try again.',
   },
@@ -197,6 +199,7 @@ export const ERROR_MESSAGES: Record<ErrorLanguage, Record<MessageKey, string>> =
     INVALID_TRACKING_TOKEN: 'هذا الرمز غير صالح.',
     REMOTE_ORDERING_DISABLED: 'الطلب عبر التطبيق غير متاح: اطلب عند الصندوق.',
     ORDER_NUMBER_NOT_FOUND: 'لا يوجد طلب بهذا الرقم اليوم.',
+    ORDER_ITEM_LOCKED: 'لا يمكن تغيير الأصناف: الطلب جاهز أو منتهٍ.',
     NETWORK_ERROR: 'لا يوجد اتصال. يرجى التحقق من الشبكة.',
     UNKNOWN: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
   },

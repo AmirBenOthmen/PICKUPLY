@@ -110,6 +110,13 @@ Read this file at the start of every session. Update it at the end of every phas
   ordering behind `REMOTE_ORDERING_ENABLED` (off): the customer app becomes a menu. Migration
   `counter_orders` (`Order.channel`, `cashierId`, nullable `customerId`). Tests: +7 API e2e,
   +2 validation, +5 staff
+- `feature/kitchen-item-status` (D-069, owner request): each line of an order has its own kitchen
+  status (Waiting → Preparing → Ready, one tap per line on the board and the order screen; tap on
+  Ready = undo). The order starts with its first line and is ready with its last one. The table
+  tracking page lists each line with its status. Till: category chips, accent-insensitive search,
+  remark per line ("sans oignon") shown to the cook, printable 80 mm ticket with the table QR
+  (`GET /staff/orders/:id/receipt`, expo-print). Migration `order_item_status`. Tests: +2 shared
+  types, +4 API e2e, +4 staff
 - `feature/table-ready-alert`: the table tracking page updates in place and, after the customer
   taps "Me prévenir quand c’est prêt", rings, vibrates and blinks the tab title when the order is
   READY (screen kept awake when the browser allows it). No app and no permission prompt. The CSP no
@@ -133,6 +140,9 @@ Read this file at the start of every session. Update it at the end of every phas
 - Counter mode: notifications with the phone locked or the browser closed need Web Push (HTTPS
   domain + VAPID keys; on iPhone only once the page is added to the home screen). Not implemented:
   today the customer must keep the tracking page open.
+- Till ticket: printing goes through the tablet print service (Wi-Fi/Bluetooth printer supported by
+  Android/iOS printing). Direct ESC/POS thermal printers need a development build and a driver;
+  not done. Separate Cashier / Cook roles are not implemented (one STAFF role, D-069).
 
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
 - Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun

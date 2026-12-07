@@ -1,16 +1,26 @@
-import { Card, Skeleton, StatusPill, Text } from '@pickuply/ui-native';
+import { ITEM_EDITABLE_ORDER_STATUSES } from '@pickuply/shared-types';
+import { Button, Card, Skeleton, StatusPill, Text } from '@pickuply/ui-native';
+import { Printer } from 'lucide-react-native';
+import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { ErrorState, Screen, ScreenHeader } from '../../components/screen';
 import { useFormat } from '../../lib/format';
-import { useStaffOrder } from '../../lib/queries';
+import { LineStatus } from '../../components/line-status';
+import { errorMessage } from '../../lib/errors';
+import { usePreferences } from '../../lib/preferences';
+import { useItemStatus, usePrintReceipt, useStaffOrder } from '../../lib/queries';
 
 export default function OrderDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, time } = useFormat();
   const order = useStaffOrder(id);
+  const branchId = usePreferences((s) => s.branch?.id ?? '');
+  const itemStatus = useItemStatus(branchId);
+  const print = usePrintReceipt();
+  const [error, setError] = useState<string | null>(null);
   if (order.isPending)
     return (
       <Screen>
@@ -30,6 +40,8 @@ export default function OrderDetail() {
       </Screen>
     );
   const o = order.data;
+  const perLine = o.items.length > 1 && o.status !== 'PENDING' && o.status !== 'CANCELLED';
+  const editable = ITEM_EDITABLE_ORDER_STATUSES.includes(o.status);
   return (
     <Screen>
       <ScreenHeader title={t('order.title', { number: o.number })} />
@@ -41,6 +53,11 @@ export default function OrderDetail() {
           })}
           size="lg"
         />
+        {error ? (
+          <Text tone="danger" accessibilityRole="alert">
+            {error}
+          </Text>
+        ) : null}
         {o.customer ? (
           <Card className="gap-1 p-4">
             <Text variant="caption" tone="muted">
@@ -54,21 +71,43 @@ export default function OrderDetail() {
         ) : null}
         <Card className="gap-3 p-4">
           {o.items.map((i) => (
-            <View key={i.id} className="flex-row gap-3">
-              <Text variant="h3" tone="primary">
-                {i.quantity}×
-              </Text>
-              <View className="flex-1">
-                <Text variant="bodyStrong">
-                  {i.productName}
-                  {i.variantName ? ` · ${i.variantName}` : ''}
+            <View key={i.id} className="gap-2">
+              <View className="flex-row gap-3">
+                <Text variant="h3" tone="primary">
+                  {i.quantity}×
                 </Text>
-                {i.extras.length > 0 ? (
-                  <Text tone="secondary">+ {i.extras.map((e) => e.name).join(', ')}</Text>
-                ) : null}
-                {i.notes ? <Text tone="warning">“{i.notes}”</Text> : null}
+                <View className="flex-1">
+                  <Text variant="bodyStrong">
+                    {i.productName}
+                    {i.variantName ? ` · ${i.variantName}` : ''}
+                  </Text>
+                  {i.extras.length > 0 ? (
+                    <Text tone="secondary">+ {i.extras.map((e) => e.name).join(', ')}</Text>
+                  ) : null}
+                  {i.notes ? <Text tone="warning">“{i.notes}”</Text> : null}
+                </View>
+                <Text variant="label">{money(i.lineTotal, o.currency)}</Text>
               </View>
-              <Text variant="label">{money(i.lineTotal, o.currency)}</Text>
+              {perLine ? (
+                <View className="items-end">
+                  <LineStatus
+                    status={i.status}
+                    editable={editable}
+                    busy={itemStatus.isPending && itemStatus.variables.itemId === i.id}
+                    onChange={(to) => {
+                      setError(null);
+                      itemStatus.mutate(
+                        { order: o, itemId: i.id, to },
+                        {
+                          onError: (e) => {
+                            setError(errorMessage(t, e));
+                          },
+                        },
+                      );
+                    }}
+                  />
+                </View>
+              ) : null}
             </View>
           ))}
           {o.notes ? (
@@ -85,6 +124,25 @@ export default function OrderDetail() {
             {o.channel === 'COUNTER' ? t('order.paidCounter') : t('order.cash')}
           </Text>
         </Card>
+        {o.channel === 'COUNTER' ? (
+          <Button
+            label={t('till.print')}
+            icon={Printer}
+            variant="secondary"
+            loading={print.isPending}
+            onPress={() => {
+              setError(null);
+              print.mutate(
+                { orderId: o.id, lang: i18n.language },
+                {
+                  onError: (e) => {
+                    setError(errorMessage(t, e));
+                  },
+                },
+              );
+            }}
+          />
+        ) : null}
         <Card className="gap-2 p-4">
           <Text variant="h3">{t('order.history')}</Text>
           {o.statusHistory.map((h) => (
