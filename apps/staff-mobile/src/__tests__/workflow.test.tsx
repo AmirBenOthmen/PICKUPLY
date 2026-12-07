@@ -154,6 +154,27 @@ describe('Ticket', () => {
     expect(onItem).toHaveBeenLastCalledWith(expect.anything(), 'i1', 'PREPARING');
   });
 
+  it('shows a cashier the kitchen read-only, with only the hand-over button (D-070)', async () => {
+    const onItem = jest.fn();
+    const onAdvance = jest.fn();
+    await render(
+      <ThemeProvider>
+        <Ticket
+          order={twoLines()}
+          now={Date.now()}
+          busy={false}
+          onAdvance={onAdvance}
+          onReject={jest.fn()}
+          onItem={onItem}
+          canCook={false}
+        />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByRole('button', { name: 'Marquer prête' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Statut : En attente' }));
+    expect(onItem).not.toHaveBeenCalled();
+  });
+
   it('keeps single-line orders simple and locks lines once the order is ready', async () => {
     await renderTicket(order());
     expect(screen.queryByText(/articles prêts/)).toBeNull();

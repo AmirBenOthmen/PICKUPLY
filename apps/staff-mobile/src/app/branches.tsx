@@ -36,8 +36,10 @@ export default function Branches() {
                   name: b.name,
                   restaurantId: b.restaurant.id,
                   restaurantName: b.restaurant.name,
+                  role: b.role,
                 });
-                router.replace('/(main)');
+                // A cashier starts on the till; everyone else on the kitchen board (D-070).
+                router.replace(b.role === 'CASHIER' ? '/(main)/till' : '/(main)');
               }}
               className="flex-row items-center gap-4 p-5"
             >

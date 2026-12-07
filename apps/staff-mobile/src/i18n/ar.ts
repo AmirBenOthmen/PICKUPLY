@@ -28,6 +28,7 @@ const ar: Translation = {
   branches: { title: 'اختر الفرع', empty: 'لم يتم تعيينك في أي فرع بعد. تواصل مع المسؤول.' },
   tabs: {
     board: 'الطلبات',
+    orders: 'الطلبات',
     till: 'الصندوق',
     availability: 'القائمة',
     stats: 'اليوم',
@@ -148,6 +149,13 @@ const ar: Translation = {
     minutes: '{{value}} د',
     perHour: 'الطلبات في الساعة',
     none: '—',
+  },
+  roles: {
+    OWNER: 'المالك',
+    MANAGER: 'المدير',
+    STAFF: 'متعدد المهام (الصندوق + المطبخ)',
+    CASHIER: 'أمين الصندوق',
+    COOK: 'الطباخ',
   },
   settings: {
     title: 'الإعدادات',

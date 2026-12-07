@@ -29,6 +29,7 @@ const en = {
   },
   tabs: {
     board: 'Orders',
+    orders: 'Orders',
     till: 'Till',
     availability: 'Menu',
     stats: 'Today',
@@ -145,6 +146,13 @@ const en = {
     minutes: '{{value}} min',
     perHour: 'Orders per hour',
     none: '—',
+  },
+  roles: {
+    OWNER: 'Owner',
+    MANAGER: 'Manager',
+    STAFF: 'All-round (till + kitchen)',
+    CASHIER: 'Cashier',
+    COOK: 'Cook',
   },
   settings: {
     title: 'Settings',

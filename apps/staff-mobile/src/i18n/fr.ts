@@ -31,6 +31,7 @@ const fr: Translation = {
   },
   tabs: {
     board: 'Cuisine',
+    orders: 'Commandes',
     till: 'Caisse',
     availability: 'Carte',
     stats: 'Aujourd’hui',
@@ -152,6 +153,13 @@ const fr: Translation = {
     minutes: '{{value}} min',
     perHour: 'Commandes par heure',
     none: '—',
+  },
+  roles: {
+    OWNER: 'Propriétaire',
+    MANAGER: 'Gérant',
+    STAFF: 'Polyvalent (caisse + cuisine)',
+    CASHIER: 'Caissier',
+    COOK: 'Cuisinier',
   },
   settings: {
     title: 'Réglages',

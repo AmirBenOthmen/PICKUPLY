@@ -23,7 +23,9 @@ Same setup as the customer app (see `apps/customer-mobile/README.md`): run
 `infrastructure\scripts\start-dev.ps1`, start the API, then
 `pnpm --filter @pickuply/staff-mobile start:lan` and scan the QR code with Expo Go.
 
-Demo account: `staff@pickuply.dev` / `Pickuply2026` (Dar El Lablabi — Lafayette, with live orders).
+Demo accounts (password `Pickuply2026`, Dar El Lablabi — Lafayette, with live orders):
+`staff@pickuply.dev` (till + kitchen), `cashier@pickuply.dev` (till only: Till, Orders read-only with
+hand-over, Today) and `cook@pickuply.dev` (kitchen only: Kitchen, Menu availability). See D-070.
 Managers/owners can use `manager@` / `owner@pickuply.dev` to see every branch.
 
 ## Commands

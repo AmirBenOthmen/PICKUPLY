@@ -10,6 +10,7 @@ import { useFormat } from '../../lib/format';
 import { LineStatus } from '../../components/line-status';
 import { errorMessage } from '../../lib/errors';
 import { usePreferences } from '../../lib/preferences';
+import { useAbilities } from '../../lib/roles';
 import { useItemStatus, usePrintReceipt, useStaffOrder } from '../../lib/queries';
 
 export default function OrderDetail() {
@@ -20,6 +21,7 @@ export default function OrderDetail() {
   const branchId = usePreferences((s) => s.branch?.id ?? '');
   const itemStatus = useItemStatus(branchId);
   const print = usePrintReceipt();
+  const can = useAbilities();
   const [error, setError] = useState<string | null>(null);
   if (order.isPending)
     return (
@@ -41,7 +43,7 @@ export default function OrderDetail() {
     );
   const o = order.data;
   const perLine = o.items.length > 1 && o.status !== 'PENDING' && o.status !== 'CANCELLED';
-  const editable = ITEM_EDITABLE_ORDER_STATUSES.includes(o.status);
+  const editable = can.cook && ITEM_EDITABLE_ORDER_STATUSES.includes(o.status);
   return (
     <Screen>
       <ScreenHeader title={t('order.title', { number: o.number })} />
