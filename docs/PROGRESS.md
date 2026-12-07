@@ -110,6 +110,12 @@ Read this file at the start of every session. Update it at the end of every phas
   ordering behind `REMOTE_ORDERING_ENABLED` (off): the customer app becomes a menu. Migration
   `counter_orders` (`Order.channel`, `cashierId`, nullable `customerId`). Tests: +7 API e2e,
   +2 validation, +5 staff
+- `feature/cashier-cook-roles` (D-070, owner request): CASHIER (till, receipt, hand-over, today; board
+  read-only) and COOK (kitchen, line statuses, hand-over, menu availability) roles next to STAFF.
+  New permissions `order.sell` and `order.handover`; dashboard team page offers both roles; staff
+  app hides the tabs a role cannot use and opens the till for cashiers; role shown in Settings.
+  Migration `cashier_cook_roles`; demo accounts `cashier@` and `cook@pickuply.dev`. Tests: +4 API
+  e2e, +5 staff
 - `feature/kitchen-item-status` (D-069, owner request): each line of an order has its own kitchen
   status (Waiting → Preparing → Ready, one tap per line on the board and the order screen; tap on
   Ready = undo). The order starts with its first line and is ready with its last one. The table
@@ -142,7 +148,7 @@ Read this file at the start of every session. Update it at the end of every phas
   today the customer must keep the tracking page open.
 - Till ticket: printing goes through the tablet print service (Wi-Fi/Bluetooth printer supported by
   Android/iOS printing). Direct ESC/POS thermal printers need a development build and a driver;
-  not done. Separate Cashier / Cook roles are not implemented (one STAFF role, D-069).
+  not done.
 
 - Node.js 24.4.1 → upgrade to the latest 24 LTS (≥ 24.15) recommended.
 - Change the local PostgreSQL `postgres` password (it was shared in a chat), then rerun

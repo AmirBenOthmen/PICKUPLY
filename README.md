@@ -165,7 +165,7 @@ pnpm --filter @pickuply/api db:seed       # Tunisian demo data — safe to rerun
 
 **Demo data:**
 
-- **Accounts:** `admin@`, `owner@`, `manager@`, `staff@` and `customer@pickuply.dev`, password
+- **Accounts:** `admin@`, `owner@`, `manager@`, `staff@`, `cashier@`, `cook@` and `customer@pickuply.dev`, password
   `Pickuply2026`. They exist in development only.
 - **`db:seed` is idempotent and non-destructive.** Rerun it at any time to restore the demo
   accounts, menus, team and promo codes, and to get fresh live orders on the demo kitchen board.
