@@ -1,0 +1,50 @@
+# Render Blueprint — PICKUPLY API on the free plan (D-071). Database: Neon (free PostgreSQL).
+# Render dashboard > New > Blueprint > pick this repository. Values marked `sync: false` are asked
+# for on the first deploy; secrets marked `generateValue` are created by Render.
+# Free-plan limits: the service sleeps after 15 min without traffic (first request ~1 min) and the
+# disk is wiped on every deploy/restart, so uploaded images do not survive.
+services:
+  - type: web
+    name: pickuply-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: >-
+      corepack enable &&
+      NODE_ENV=development pnpm install --frozen-lockfile --filter "@pickuply/api..." --filter pickuply &&
+      pnpm --filter @pickuply/api db:generate &&
+      pnpm --filter @pickuply/api build
+    startCommand: >-
+      pnpm --filter @pickuply/api db:deploy &&
+      pnpm --filter @pickuply/api db:seed:reference &&
+      pnpm --filter @pickuply/api start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # Neon connection string (Neon > Connect > "Pooled connection" off), ends with ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: TRACKING_TOKEN_SECRET
+        generateValue: true
+      # https://pickuply-api.onrender.com (the service URL Render shows)
+      - key: PUBLIC_API_URL
+        sync: false
+      # https://pickuply-api.onrender.com/t
+      - key: PUBLIC_TRACKING_BASE_URL
+        sync: false
+      # The Vercel dashboard URL, e.g. https://mekla.vercel.app (comma-separated if several)
+      - key: CORS_ORIGINS
+        sync: false
+      # Public demo instance: lets the @pickuply.dev demo accounts sign in. false for real use.
+      - key: ALLOW_DEMO_ACCOUNTS
+        value: 'true'
+      - key: UPLOAD_DIR
+        value: uploads

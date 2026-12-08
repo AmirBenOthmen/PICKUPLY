@@ -287,6 +287,7 @@ PICKUPLY/
 | Design system                             | [docs/product/design-system.md](docs/product/design-system.md)      |
 | Device testing / manual test plan (FR)    | [docs/testing](docs/testing/device-testing.md)                      |
 | Production deployment (Docker, Caddy)     | [docs/deployment/README.md](docs/deployment/README.md)              |
+| Free demo (Vercel + Render + Neon)        | [docs/deployment/free-demo.md](docs/deployment/free-demo.md)        |
 | Security review                           | [docs/security/review.md](docs/security/review.md)                  |
 | Progress and next steps                   | [docs/PROGRESS.md](docs/PROGRESS.md) · [CHANGELOG.md](CHANGELOG.md) |
 | Contribution rules (Git workflow, checks) | [CLAUDE.md](CLAUDE.md)                                              |

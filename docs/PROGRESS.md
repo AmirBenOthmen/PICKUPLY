@@ -102,8 +102,12 @@ Read this file at the start of every session. Update it at the end of every phas
   - `chore/release-v0.1.0`: full verification, security review update, CHANGELOG, release
 - Tests at v0.1.0: 194 unit (API 47, design tokens 71, validation 13, api-client 6, shared types 5,
   dashboard 14, customer 23, staff 15) + 25 API e2e + 51 Playwright; both Android bundles build
-- **Released:** `main` = v0.2.0 (tag `v0.2.0`): counter mode, table QR tracking with ready alert,
-  kitchen line statuses, printable till ticket, cashier and cook roles. Previous: v0.1.0
+- **Released:** `main` = v0.2.1 (tag `v0.2.1`): free demo hosting config (Vercel dashboard, Render API,
+  Neon database, `ALLOW_DEMO_ACCOUNTS`, D-071, `docs/deployment/free-demo.md`). Previous: v0.2.0 (counter
+  mode, table QR tracking with ready alert, kitchen line statuses, printable till ticket, cashier and
+  cook roles), v0.1.0
+- **Next action (user):** create Neon, Render (Blueprint) and Vercel projects on
+  `AmirBenOthmen/PICKUPLY`, branch `main`, following `docs/deployment/free-demo.md`
 - `feature/counter-ordering` (D-068, owner request): counter mode by default — the cashier enters
   and cashes in the order on the new **Till** tab of the staff app (replaces the QR scanner), the
   customer gets the ticket number, scans the table QR (`/b/<branchId>`, printable poster from the

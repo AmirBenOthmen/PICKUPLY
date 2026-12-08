@@ -111,8 +111,14 @@ export class AuthService {
       user?.passwordHash ?? (await DUMMY_HASH_PROMISE),
     );
     if (!user || !valid || user.deletedAt) throw invalidCredentials();
-    // Demo accounts share a public password: they can never sign in to a production API.
-    if (this.env.NODE_ENV === 'production' && isDemoAccount(user.email)) throw invalidCredentials();
+    // Demo accounts share a public password: they can never sign in to a production API,
+    // except on an explicitly flagged public demo instance (D-071).
+    if (
+      this.env.NODE_ENV === 'production' &&
+      !this.env.ALLOW_DEMO_ACCOUNTS &&
+      isDemoAccount(user.email)
+    )
+      throw invalidCredentials();
     if (user.status !== 'ACTIVE') {
       throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended', HttpStatus.FORBIDDEN);
     }
