@@ -49,6 +49,11 @@ export const envSchema = z.object({
    * and follow their order from the table QR code (D-068).
    */
   REMOTE_ORDERING_ENABLED: bool.default(false),
+  /**
+   * Public demo instance only (D-071): lets the shared-password `@pickuply.dev` demo accounts
+   * sign in although NODE_ENV is production. Never enable on a real restaurant deployment.
+   */
+  ALLOW_DEMO_ACCOUNTS: bool.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),
   DEFAULT_LOCALE: z.enum(['fr', 'en', 'ar']).default('fr'),
   DEFAULT_CURRENCY: z.string().length(3).default('TND'),
